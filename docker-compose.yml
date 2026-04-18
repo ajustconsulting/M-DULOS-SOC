@@ -1,0 +1,32 @@
+# DNS Manager — subir na VM: docker compose up -d --build
+# API: http://localhost:8080  |  Interface: http://localhost:80
+# Desenvolvimento local: ver README na raiz (scripts npm em apps/)
+
+services:
+  api:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    environment:
+      PORT: "8080"
+      JWT_SECRET: ${JWT_SECRET:-altere-este-segredo-em-producao}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost}
+      DATA_DIR: /app/data
+    volumes:
+      - dns-manager-api-data:/app/data
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+    depends_on:
+      - api
+    ports:
+      - "80:80"
+    restart: unless-stopped
+
+volumes:
+  dns-manager-api-data:

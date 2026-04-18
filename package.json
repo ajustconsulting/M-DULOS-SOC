@@ -1,0 +1,11 @@
+{
+  "name": "dns-manager",
+  "private": true,
+  "description": "Gerenciador de DNS (Unbound / bind9) — monorepo",
+  "scripts": {
+    "dev:api": "npm run dev --prefix apps/api",
+    "dev:web": "npm run dev --prefix apps/web",
+    "build:api": "npm run build --prefix apps/api",
+    "build:web": "npm run build --prefix apps/web"
+  }
+}

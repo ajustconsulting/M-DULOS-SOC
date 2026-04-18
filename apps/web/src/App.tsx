@@ -1,0 +1,72 @@
+import type { ReactElement } from 'react';
+import { Navigate, Outlet, Route, Routes, useParams } from 'react-router-dom';
+import { useAuth } from './context/AuthContext';
+import { AppLayout } from './components/AppLayout';
+import { LoginPage } from './pages/LoginPage';
+import { DashboardPage } from './pages/DashboardPage';
+import { ServersPage } from './pages/ServersPage';
+import { ServerManagePage } from './pages/ServerManagePage';
+import { ZonesPage } from './pages/ZonesPage';
+import { RecursionPage } from './pages/RecursionPage';
+import { ConfigBackupsPage } from './pages/ConfigBackupsPage';
+import { LogsPage } from './pages/LogsPage';
+import { ServerFilesPage } from './pages/ServerFilesPage';
+import { NewDnsServerPage } from './pages/NewDnsServerPage';
+import { ServerAdministrationPage } from './pages/ServerAdministrationPage';
+import { CompareServersPage } from './pages/CompareServersPage';
+
+function Protected({ children }: { children: ReactElement }): ReactElement {
+  const { user, ready } = useAuth();
+  if (!ready) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-surface text-sm text-white/45">
+        Carregando…
+      </div>
+    );
+  }
+  if (!user) {
+    return <Navigate to="/login" replace state={{ from: window.location.pathname }} />;
+  }
+  return children;
+}
+
+function ServerSection(): ReactElement {
+  return <Outlet />;
+}
+
+function RedirectRecursaoToGerenciar(): ReactElement {
+  const { serverId } = useParams<{ serverId: string }>();
+  return <Navigate to={`/servidores/${serverId}/gerenciar`} replace />;
+}
+
+export function App(): ReactElement {
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route
+        path="/"
+        element={
+          <Protected>
+            <AppLayout />
+          </Protected>
+        }
+      >
+        <Route index element={<DashboardPage />} />
+        <Route path="servidores" element={<ServersPage />} />
+        <Route path="servidores/novo-dns" element={<NewDnsServerPage />} />
+        <Route path="administracao-servidor" element={<ServerAdministrationPage />} />
+        <Route path="comparar-servidores" element={<CompareServersPage />} />
+        <Route path="servidores/:serverId" element={<ServerSection />}>
+          <Route index element={<ServerManagePage />} />
+          <Route path="zonas" element={<ZonesPage />} />
+          <Route path="gerenciar" element={<RecursionPage />} />
+          <Route path="backups-config" element={<ConfigBackupsPage />} />
+          <Route path="recursao" element={<RedirectRecursaoToGerenciar />} />
+          <Route path="logs" element={<LogsPage />} />
+          <Route path="arquivos" element={<ServerFilesPage />} />
+        </Route>
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
