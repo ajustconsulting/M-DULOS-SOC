@@ -7,12 +7,14 @@ export type AuditEvent = {
   at: string;
   username: string;
   action: string;
+  description?: string;      // human-readable PT-BR message
   success: boolean;
   method?: string;
   path?: string;
   detail?: string;
   ip?: string;
 };
+
 
 const DATA_DIR = process.env.DATA_DIR ?? join(process.cwd(), 'data');
 const STORE_FILE = join(DATA_DIR, 'audit-log.json');
@@ -48,6 +50,7 @@ export function appendAuditEvent(input: Omit<AuditEvent, 'id' | 'at'>): AuditEve
     at: new Date().toISOString(),
     username: input.username,
     action: input.action,
+    description: input.description,
     success: input.success,
     method: input.method,
     path: input.path,
@@ -59,6 +62,7 @@ export function appendAuditEvent(input: Omit<AuditEvent, 'id' | 'at'>): AuditEve
   saveRaw(next);
   return event;
 }
+
 
 export function listAuditEvents(limit = 200, offset = 0): AuditEvent[] {
   const rows = loadRaw().sort((a, b) => (a.at < b.at ? 1 : -1));

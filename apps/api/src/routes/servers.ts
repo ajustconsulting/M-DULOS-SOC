@@ -291,27 +291,35 @@ async function runAndStoreDnsResolutionCheck(record: ServerRecord): Promise<{ ok
   }
 }
 
-async function mapWithConcurrency<T>(items: T[], limit: number, fn: (item: T) => Promise<void>): Promise<void> {
-  if (items.length === 0) return;
-  const n = Math.min(Math.max(1, limit), items.length);
-  let idx = 0;
-  async function worker(): Promise<void> {
-    for (;;) {
-      const i = idx++;
-      if (i >= items.length) return;
-      await fn(items[i]);
-    }
+serversRouter.post('/:id/verify', async (req, res) => {
+  const record = getServerById(req.params.id);
+  if (!record) {
+    res.status(404).json({ error: 'Servidor não encontrado' });
+    return;
   }
-  await Promise.all(Array.from({ length: n }, () => worker()));
-}
+  const now = new Date().toISOString();
+  try {
+    const { target, jump } = await connectServerPair(record);
+    closePair(target, jump);
+    record.lastSSHCheckAt = now;
+    record.lastSSHStatus = 'ok';
+    record.lastSSHError = undefined;
+    putServer(record);
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : 'Falha SSH';
+    record.lastSSHCheckAt = now;
+    record.lastSSHStatus = 'error';
+    record.lastSSHError = msg;
+    record.lastDnsResolutionCheckAt = now;
+    record.lastDnsResolutionStatus = 'error';
+    record.lastDnsResolutionError = 'Não verificado (falha SSH)';
+    putServer(record);
+    res.json({ server: toPublic(record) });
+    return;
+  }
 
-serversRouter.post('/dns-health-check-all', async (_req, res) => {
-  const ids = loadServers().map((s) => s.id);
-  await mapWithConcurrency(ids, 4, async (id) => {
-    const record = getServerById(id);
-    if (record) await runAndStoreDnsResolutionCheck(record);
-  });
-  res.json({ items: loadServers().map(toPublic) });
+  await runAndStoreDnsResolutionCheck(record);
+  res.json({ server: toPublic(record) });
 });
 
 serversRouter.post('/compare', async (req, res) => {
@@ -487,6 +495,60 @@ serversRouter.get('/:id/config/guided', async (req, res) => {
   }
 });
 
+// Test SSH with raw credentials — does NOT persist anything
+serversRouter.post('/ssh/test-credentials', async (req, res) => {
+  const b = req.body as Record<string, unknown>;
+  const host = typeof b.host === 'string' ? b.host.trim() : '';
+  const sshPort = typeof b.sshPort === 'number' ? b.sshPort : Number(b.sshPort ?? 22);
+  const sshUsername = typeof b.sshUsername === 'string' ? b.sshUsername.trim() : '';
+  if (!host || !sshUsername) {
+    res.status(400).json({ ok: false, error: 'host e sshUsername são obrigatórios' });
+    return;
+  }
+  // Build a temporary in-memory record (never persisted)
+  const sshAuth: SshAuth = b.sshAuth === 'password' ? 'password' : 'key';
+  const tempRecord: ServerRecord = {
+    id: 'temp-test',
+    name: 'Teste temporário',
+    host,
+    sshPort: Number.isFinite(sshPort) ? sshPort : 22,
+    sshUsername,
+    sshAuth,
+    sshPrivateKey: typeof b.sshPrivateKey === 'string' ? b.sshPrivateKey : undefined,
+    sshKeyPassphrase: typeof b.sshKeyPassphrase === 'string' ? b.sshKeyPassphrase : undefined,
+    sshPassword: typeof b.sshPassword === 'string' ? b.sshPassword : undefined,
+    sshIsSudoUser: b.sshIsSudoUser !== false,
+    sshRootPassword: typeof b.sshRootPassword === 'string' ? b.sshRootPassword : undefined,
+    role: 'recursive' as DnsRole,
+    engine: 'unbound' as DnsEngine,
+    clientId: null,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+  // Optional jump host
+  if (b.sshJumpHost && typeof b.sshJumpHost === 'string') {
+    const jumpAuth: SshAuth = b.sshJumpAuth === 'password' ? 'password' : 'key';
+    const jumpConfig: SshJumpConfig = {
+      host: String(b.sshJumpHost).trim(),
+      port: Number(b.sshJumpPort ?? 22),
+      username: String(b.sshJumpUsername ?? '').trim(),
+      auth: jumpAuth,
+      privateKey: typeof b.sshJumpPrivateKey === 'string' ? b.sshJumpPrivateKey : undefined,
+      keyPassphrase: typeof b.sshJumpKeyPassphrase === 'string' ? b.sshJumpKeyPassphrase : undefined,
+      password: typeof b.sshJumpPassword === 'string' ? b.sshJumpPassword : undefined,
+    };
+    tempRecord.sshJump = jumpConfig;
+  }
+  try {
+    const { target, jump } = await connectServerPair(tempRecord);
+    closePair(target, jump);
+    res.json({ ok: true });
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : 'Falha SSH';
+    res.status(400).json({ ok: false, error: msg });
+  }
+});
+
 serversRouter.post('/:id/ssh/test', async (req, res) => {
   const record = getServerById(req.params.id);
   if (!record) {
@@ -511,6 +573,7 @@ serversRouter.post('/:id/ssh/test', async (req, res) => {
     res.status(400).json({ ok: false, error: msg, checkedAt: now });
   }
 });
+
 
 serversRouter.post('/:id/dns-health-check', async (req, res) => {
   const record = getServerById(req.params.id);

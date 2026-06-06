@@ -1,11 +1,12 @@
 import { Client, type ConnectConfig } from 'ssh2';
 import type { ServerRecord, SshJumpConfig } from '../types/server.js';
+import { Duplex, Readable, Writable } from 'stream';
 
 /** Credenciais do servidor DNS (destino), sem host/porta — usado com túnel. */
 export function buildTargetConnectConfig(record: ServerRecord): ConnectConfig {
   const cfg: ConnectConfig = {
     username: record.sshUsername,
-    readyTimeout: 25_000,
+    readyTimeout: 12_000,
   };
   if (record.sshAuth === 'password') {
     cfg.password = record.sshPassword;
@@ -22,7 +23,7 @@ export function buildJumpConnectConfig(jump: SshJumpConfig): ConnectConfig {
     host: jump.host,
     port: jump.port,
     username: jump.username,
-    readyTimeout: 25_000,
+    readyTimeout: 12_000,
   };
   if (jump.auth === 'password') {
     cfg.password = jump.password;
@@ -100,12 +101,12 @@ export async function connectServerPair(
     }
   });
 
-  let stream: NodeJS.Readable & NodeJS.Writable;
+  let stream: Duplex;
   try {
-    stream = await new Promise<NodeJS.Readable & NodeJS.Writable>((resolve, reject) => {
-      jump.forwardOut('127.0.0.1', 0, record.host, record.sshPort, (err, s) => {
+    stream = await new Promise<Duplex>((resolve, reject) => {
+      jump.forwardOut('127.0.0.1', 0, record.host, record.sshPort, (err: any, s: any) => {
         if (err) reject(err);
-        else resolve(s as NodeJS.Readable & NodeJS.Writable);
+        else resolve(s as Duplex);
       });
     });
   } catch (e) {
@@ -187,7 +188,7 @@ export async function withSftp<T>(record: ServerRecord, fn: (sftp: SFTPWrapper) 
   let sftp: SFTPWrapper | null = null;
   try {
     sftp = await new Promise<SFTPWrapper>((resolve, reject) => {
-      target.sftp((err, channel) => {
+      target.sftp((err: any, channel: any) => {
         if (err) reject(err);
         else resolve(channel as SFTPWrapper);
       });
@@ -210,8 +211,8 @@ export type SFTPWrapper = {
     cb: (err: Error | undefined, list: Array<{ filename: string; longname: string; attrs: { size: number; isDirectory: () => boolean } }>) => void,
   ) => void;
   stat: (path: string, cb: (err: Error | undefined, stats: { size: number }) => void) => void;
-  createReadStream: (path: string, opts?: { highWaterMark?: number }) => NodeJS.ReadableStream;
-  createWriteStream: (path: string) => NodeJS.WritableStream;
+  createReadStream: (path: string, opts?: { highWaterMark?: number }) => Readable;
+  createWriteStream: (path: string) => Writable;
   end: () => void;
 };
 

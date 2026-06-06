@@ -19,8 +19,20 @@ function Protected({ children }: { children: ReactElement }): ReactElement {
   const { user, ready } = useAuth();
   if (!ready) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-surface text-sm text-white/45">
-        Carregando…
+      <div
+        className="flex min-h-screen items-center justify-center text-sm"
+        style={{
+          background: 'radial-gradient(ellipse at 30% 50%, #0a1e3d 0%, transparent 60%), #03080f',
+          color: 'rgba(56,189,248,0.7)',
+        }}
+      >
+        <div className="flex items-center gap-3">
+          <div
+            className="h-2.5 w-2.5 rounded-full"
+            style={{ background: '#38bdf8', boxShadow: '0 0 10px #38bdf8', animation: 'pulse 1.5s ease-in-out infinite' }}
+          />
+          Carregando…
+        </div>
       </div>
     );
   }

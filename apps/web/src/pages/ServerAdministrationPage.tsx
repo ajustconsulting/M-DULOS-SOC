@@ -17,11 +17,14 @@ type AuditRow = {
   at: string;
   username: string;
   action: string;
+  description?: string;
   success: boolean;
   detail?: string;
   method?: string;
   path?: string;
+  ip?: string;
 };
+
 
 export function ServerAdministrationPage(): ReactElement {
   const { token, user } = useAuth();
@@ -252,17 +255,31 @@ export function ServerAdministrationPage(): ReactElement {
           {audits.map((a) => (
             <li key={a.id} className="rounded-lg border border-white/[0.08] bg-black/20 px-2.5 py-2 text-xs text-white/75">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-white/55">{new Date(a.at).toLocaleString('pt-BR')}</span>
-                <span className="font-mono text-white/85">{a.username}</span>
-                <span className={`rounded px-1.5 py-0.5 ${a.success ? 'bg-emerald-500/20 text-emerald-200' : 'bg-red-500/20 text-red-200'}`}>
-                  {a.success ? 'ok' : 'erro'}
+                <span className="font-mono text-white/40">{new Date(a.at).toLocaleString('pt-BR')}</span>
+                <span
+                  className="rounded px-1.5 py-0.5 font-semibold font-mono"
+                  style={{ background: 'rgba(56,189,248,0.12)', color: '#38bdf8', fontSize: '10px' }}
+                >
+                  {a.username}
                 </span>
-                <span className="text-sky-200">{a.action}</span>
+                <span className={`rounded px-1.5 py-0.5 font-semibold ${a.success ? 'bg-emerald-500/20 text-emerald-200' : 'bg-red-500/20 text-red-200'}`}>
+                  {a.success ? '✓' : '✗'}
+                </span>
+                {/* Human-readable description as primary label */}
+                <span className="font-medium text-white/85">
+                  {a.description ?? a.action}
+                </span>
               </div>
-              {a.detail ? <p className="mt-1 break-all text-white/55">{a.detail}</p> : null}
+              {/* Action code + IP as secondary info */}
+              <div className="mt-1 flex flex-wrap items-center gap-2">
+                <span className="font-mono text-[10px] text-white/30">{a.action}</span>
+                {a.ip && <span className="font-mono text-[10px] text-white/25">IP: {a.ip}</span>}
+                {a.detail && <span className="text-[10px] text-white/30">{a.detail}</span>}
+              </div>
             </li>
           ))}
         </ul>
+
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-white/55">
           <span>
             Mostrando {audits.length} de {auditTotal} registros

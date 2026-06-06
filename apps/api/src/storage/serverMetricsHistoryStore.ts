@@ -12,8 +12,9 @@ export type MetricHistorySample = RemoteMetricSampleInput & {
 
 type FileShape = { samples: MetricHistorySample[] };
 
-const MAX_SAMPLES = 6000;
-const RETENTION_MS = 10 * 24 * 60 * 60 * 1000;
+const MAX_SAMPLES = 50_000;                         // ~30d at 1-min intervals = 43200 samples per server
+const RETENTION_MS = 30 * 24 * 60 * 60 * 1000;     // 30 days
+
 
 function metricsDir(): string {
   return join(DATA_DIR, METRICS_SUBDIR);

@@ -10,12 +10,15 @@ function shSingleQuote(s: string): string {
 function buildElevatedCommand(record: ServerRecord, command: string): string {
   if (record.sshUsername === 'root') return command;
   const wrapped = `sh -lc ${shSingleQuote(command)}`;
+  
   if (record.sshIsSudoUser !== false) {
+    const fallbackPass = shSingleQuote(record.sshRootPassword || record.sshPassword || '');
     if (record.sshPassword) {
-      return `printf '%s\\n' ${shSingleQuote(record.sshPassword)} | sudo -S -p '' ${wrapped}`;
+      return `if command -v sudo >/dev/null 2>&1; then printf '%s\\n' ${shSingleQuote(record.sshPassword)} | sudo -S -p '' ${wrapped}; else printf '%s\\n' ${fallbackPass} | su root -c ${shSingleQuote(wrapped)}; fi`;
     }
-    return `sudo -n ${wrapped}`;
+    return `if command -v sudo >/dev/null 2>&1; then sudo -n ${wrapped}; else su root -c ${shSingleQuote(wrapped)}; fi`;
   }
+  
   if (!record.sshRootPassword) {
     throw new Error('Senha de root não cadastrada para execução sem sudo');
   }

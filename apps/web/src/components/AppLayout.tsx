@@ -55,7 +55,7 @@ export function AppLayout(): ReactElement {
   const meta = metaForPath(loc.pathname);
 
   return (
-    <div className="flex h-screen overflow-hidden bg-surface text-white">
+    <div className="flex h-screen overflow-hidden text-white grid-bg">
       <InnerSidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar title={meta.title} subtitle={meta.subtitle} />
