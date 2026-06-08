@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import { InnerSidebar } from './InnerSidebar';
+
 import { TopBar } from './TopBar';
 
 const titles: Record<string, { title: string; subtitle?: string }> = {
@@ -34,10 +34,9 @@ export function AppLayout(): ReactElement {
 
   return (
     <div className="flex h-screen overflow-hidden text-white grid-bg">
-      <InnerSidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar title={meta.title} subtitle={meta.subtitle} />
-        <main className="min-h-0 flex-1 overflow-y-auto p-6">
+        <main className="min-h-0 flex-1 overflow-hidden flex flex-col">
           <Outlet />
         </main>
       </div>

@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
-import { Bell, LogOut, Wifi, Layers, Clock } from 'lucide-react';
+import { Bell, LogOut, Wifi, Layers, Clock, LayoutDashboard, Shield } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { NavLink } from 'react-router-dom';
 
 type Props = { title: string; subtitle?: string };
 
@@ -27,6 +28,34 @@ export function TopBar({ title, subtitle }: Props): ReactElement {
           <p className="truncate text-xs" style={{ color: 'rgba(167,139,250,0.5)' }}>{subtitle}</p>
         )}
       </div>
+
+      {/* Global Navigation */}
+      <nav className="hidden md:flex items-center gap-2 mr-auto ml-8">
+        <NavLink
+          to="/"
+          className={({ isActive }) =>
+            [
+              'flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-semibold transition-all',
+              isActive ? 'bg-white/10 text-white' : 'text-white/60 hover:bg-white/5 hover:text-white/90',
+            ].join(' ')
+          }
+        >
+          <LayoutDashboard className="h-4 w-4" />
+          Dashboard
+        </NavLink>
+        <NavLink
+          to="/administracao-servidor"
+          className={({ isActive }) =>
+            [
+              'flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-semibold transition-all',
+              isActive ? 'bg-white/10 text-white' : 'text-white/60 hover:bg-white/5 hover:text-white/90',
+            ].join(' ')
+          }
+        >
+          <Shield className="h-4 w-4" />
+          Administração
+        </NavLink>
+      </nav>
 
       {/* Status indicators (desktop) */}
       <div className="hidden lg:flex items-center gap-2">

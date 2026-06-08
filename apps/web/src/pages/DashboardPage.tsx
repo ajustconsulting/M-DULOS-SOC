@@ -235,7 +235,8 @@ export function DashboardPage(): ReactElement {
 
 
   return (
-    <div className="space-y-6" style={{ paddingBottom: '1.5rem' }}>
+    <div className="p-6 overflow-y-auto h-full w-full">
+      <div className="space-y-6" style={{ paddingBottom: '1.5rem' }}>
 
       {/* ── HERO ── */}
       <div
@@ -395,6 +396,7 @@ export function DashboardPage(): ReactElement {
           </div>
         )}
       </GlassCard>
+      </div>
     </div>
   );
 }

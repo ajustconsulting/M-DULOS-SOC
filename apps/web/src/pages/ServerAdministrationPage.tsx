@@ -143,7 +143,7 @@ export function ServerAdministrationPage(): ReactElement {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="p-6 h-full w-full space-y-6">
       {error ? (
         <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">
           {error}
@@ -320,4 +320,3 @@ export function ServerAdministrationPage(): ReactElement {
     </div>
   );
 }
-

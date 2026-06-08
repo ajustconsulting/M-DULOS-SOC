@@ -31,7 +31,7 @@ const MODULES: Module[] = [
   {
     id: 'datacenter', name: 'Módulo Datacenter', icon: Database,
     description: 'Gerenciamento físico e lógico de infraestrutura de datacenter.',
-    status: 'online', statusLabel: 'Online', available: true,
+    status: 'dev', statusLabel: 'Em desenvolvimento', available: true,
     actionLabel: 'Acessar módulo', actionHref: '/datacenter',
     accentColor: '#22D3EE', glowColor: 'rgba(34,211,238,0.35)',
     borderColor: 'rgba(34,211,238,0.4)',

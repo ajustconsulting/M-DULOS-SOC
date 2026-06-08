@@ -16,6 +16,7 @@ import { NewDnsServerPage } from './pages/NewDnsServerPage';
 import { ServerAdministrationPage } from './pages/ServerAdministrationPage';
 import { CompareServersPage } from './pages/CompareServersPage';
 import { DatacenterPage } from './pages/datacenter/DcLayout';
+import { DnsLayout } from './pages/DnsLayout';
 
 function Protected({ children }: { children: ReactElement }): ReactElement {
   const { user, ready } = useAuth();
@@ -66,19 +67,21 @@ export function App(): ReactElement {
         }
       >
         <Route index element={<DashboardPage />} />
-        <Route path="servidores" element={<ServersPage />} />
-        <Route path="servidores/visao-geral" element={<DnsDashboardPage />} />
-        <Route path="servidores/novo-dns" element={<NewDnsServerPage />} />
         <Route path="administracao-servidor" element={<ServerAdministrationPage />} />
-        <Route path="comparar-servidores" element={<CompareServersPage />} />
-        <Route path="servidores/:serverId" element={<ServerSection />}>
-          <Route index element={<ServerManagePage />} />
-          <Route path="zonas" element={<ZonesPage />} />
-          <Route path="gerenciar" element={<RecursionPage />} />
-          <Route path="backups-config" element={<ConfigBackupsPage />} />
-          <Route path="recursao" element={<RedirectRecursaoToGerenciar />} />
-          <Route path="logs" element={<LogsPage />} />
-          <Route path="arquivos" element={<ServerFilesPage />} />
+        <Route element={<DnsLayout />}>
+          <Route path="servidores" element={<ServersPage />} />
+          <Route path="servidores/visao-geral" element={<DnsDashboardPage />} />
+          <Route path="servidores/novo-dns" element={<NewDnsServerPage />} />
+          <Route path="comparar-servidores" element={<CompareServersPage />} />
+          <Route path="servidores/:serverId" element={<ServerSection />}>
+            <Route index element={<ServerManagePage />} />
+            <Route path="zonas" element={<ZonesPage />} />
+            <Route path="gerenciar" element={<RecursionPage />} />
+            <Route path="backups-config" element={<ConfigBackupsPage />} />
+            <Route path="recursao" element={<RedirectRecursaoToGerenciar />} />
+            <Route path="logs" element={<LogsPage />} />
+            <Route path="arquivos" element={<ServerFilesPage />} />
+          </Route>
         </Route>
         <Route
           path="datacenter"

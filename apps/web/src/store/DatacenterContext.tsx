@@ -42,11 +42,11 @@ export function DatacenterProvider({ children }: { children: ReactNode }) {
 
   // Carregar do localStorage
   useEffect(() => {
-    const savedClients = localStorage.getItem('@soc:datacenter_clients');
-    const savedDiagrams = localStorage.getItem('@soc:datacenter_diagrams');
-    const savedEq = localStorage.getItem('@soc:datacenter_equipment');
-    const savedConn = localStorage.getItem('@soc:datacenter_connections');
-    const savedRacks = localStorage.getItem('@soc:datacenter_racks');
+    const savedClients = localStorage.getItem('@soc:datacenter_v2_clients');
+    const savedDiagrams = localStorage.getItem('@soc:datacenter_v2_diagrams');
+    const savedEq = localStorage.getItem('@soc:datacenter_v2_equipment');
+    const savedConn = localStorage.getItem('@soc:datacenter_v2_connections');
+    const savedRacks = localStorage.getItem('@soc:datacenter_v2_racks');
 
     if (savedClients) {
       setClients(JSON.parse(savedClients) as Client[]);
@@ -67,11 +67,11 @@ export function DatacenterProvider({ children }: { children: ReactNode }) {
   // Salvar no localStorage sempre que o state mudar
   useEffect(() => {
     if (!isLoaded) return;
-    localStorage.setItem('@soc:datacenter_clients', JSON.stringify(clients));
-    localStorage.setItem('@soc:datacenter_diagrams', JSON.stringify(diagrams));
-    localStorage.setItem('@soc:datacenter_equipment', JSON.stringify(equipment));
-    localStorage.setItem('@soc:datacenter_connections', JSON.stringify(connections));
-    localStorage.setItem('@soc:datacenter_racks', JSON.stringify(racks));
+    localStorage.setItem('@soc:datacenter_v2_clients', JSON.stringify(clients));
+    localStorage.setItem('@soc:datacenter_v2_diagrams', JSON.stringify(diagrams));
+    localStorage.setItem('@soc:datacenter_v2_equipment', JSON.stringify(equipment));
+    localStorage.setItem('@soc:datacenter_v2_connections', JSON.stringify(connections));
+    localStorage.setItem('@soc:datacenter_v2_racks', JSON.stringify(racks));
   }, [clients, diagrams, equipment, connections, racks, isLoaded]);
 
   const addClient = (c: Client) => setClients(prev => [...prev, c]);

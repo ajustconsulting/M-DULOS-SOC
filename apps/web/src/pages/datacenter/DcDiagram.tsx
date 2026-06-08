@@ -2,6 +2,7 @@ import { useEffect, useRef, useCallback, useState, type ReactElement } from 'rea
 import { ZoomIn, ZoomOut, Maximize2 } from 'lucide-react';
 import type { Equipment, Connection } from '../../types/datacenter';
 import { useDatacenter } from '../../store/DatacenterContext';
+import { Cable } from 'lucide-react';
 
 interface Props {
   equipment: Equipment[];
@@ -46,6 +47,9 @@ export function DcDiagram({ equipment, connections, selectedId, onSelect, onExpa
   const { updateEquipment } = useDatacenter();
   const [pan, setPan] = useState({ x: 80, y: 60 });
   const [zoom, setZoom] = useState(0.9);
+  const [connectMode, setConnectMode] = useState<string | null>(null);
+  
+  const { addConnection, deleteConnection } = useDatacenter();
   
   // Pan and drag state
   const isPanning = useRef(false);
@@ -69,18 +73,8 @@ export function DcDiagram({ equipment, connections, selectedId, onSelect, onExpa
 
   const onMouseMove = useCallback((e: MouseEvent) => {
     if (draggingNode.current) {
-      const dxScreen = (e.clientX - dragStart.current.x) / zoom;
-      const dyScreen = (e.clientY - dragStart.current.y) / zoom;
-      
-      // Inverse isometric projection mapping
-      // Canvas is rotated X(60deg) and Z(-45deg). 
-      // 1. Un-scale Y (since rotateX(60deg) compresses Y by cos(60) = 0.5)
-      const dyUnproj = dyScreen * 2;
-      const dxUnproj = dxScreen;
-      // 2. Un-rotate Z (-45deg -> +45deg)
-      const angle = 45 * Math.PI / 180;
-      const dx = dxUnproj * Math.cos(angle) - dyUnproj * Math.sin(angle);
-      const dy = dxUnproj * Math.sin(angle) + dyUnproj * Math.cos(angle);
+      const dx = (e.clientX - dragStart.current.x) / zoom;
+      const dy = (e.clientY - dragStart.current.y) / zoom;
 
       setLocalEq(prev => prev.map(eq => 
         eq.id === draggingNode.current 
@@ -169,11 +163,9 @@ export function DcDiagram({ equipment, connections, selectedId, onSelect, onExpa
           perspective: 2000,
         }}
       >
-        {/* Virtual canvas (Isometric 3D) */}
         <div style={{ 
           position: 'absolute', top: '50%', left: '50%', 
-          transformStyle: 'preserve-3d',
-          transform: `translate(-50%, -50%) translate(${pan.x}px,${pan.y}px) scale(${zoom}) rotateX(60deg) rotateZ(-45deg)`, 
+          transform: `translate(-50%, -50%) translate(${pan.x}px,${pan.y}px) scale(${zoom})`, 
           width: VIRTUAL_W, height: VIRTUAL_H 
         }}>
           
@@ -187,6 +179,20 @@ export function DcDiagram({ equipment, connections, selectedId, onSelect, onExpa
             <rect width="100%" height="100%" fill="url(#dc-grid)" />
             <rect width="100%" height="100%" fill="none" stroke="rgba(124,58,237,0.3)" strokeWidth="4" />
           </svg>
+
+          {/* Connect mode visual line */}
+          {connectMode && (
+            <svg style={{ position: 'absolute', inset: 0, width: VIRTUAL_W, height: VIRTUAL_H, pointerEvents: 'none', overflow: 'visible', zIndex: 50 }}>
+              {(() => {
+                const from = localEq.find(e => e.id === connectMode);
+                if (!from) return null;
+                return (
+                  <path d={`M${from.position.x + NODE_W/2},${from.position.y + NODE_H/2} L${lastMouse.current.x},${lastMouse.current.y}`} stroke="#22D3EE" strokeWidth={2} strokeDasharray="4,4" fill="none" />
+                );
+              })()}
+            </svg>
+          )}
+
 
           {/* SVG connections */}
           <svg style={{ position: 'absolute', inset: 0, width: VIRTUAL_W, height: VIRTUAL_H, pointerEvents: 'none', overflow: 'visible' }}>
@@ -211,7 +217,8 @@ export function DcDiagram({ equipment, connections, selectedId, onSelect, onExpa
               const col = connColor(conn.type);
               const dash = conn.type === 'logical' ? '6,4' : conn.type === 'vpn' ? '8,4' : undefined;
               return (
-                <g key={conn.id}>
+                <g key={conn.id} onClick={(e) => { e.stopPropagation(); if(confirm('Remover conexão?')) deleteConnection(conn.id); }} style={{ cursor: 'pointer', pointerEvents: 'auto' }}>
+                  <path d={`M${x1},${y1} Q${mx},${my - 30} ${x2},${y2}`} fill="none" stroke={col} strokeWidth={3} strokeOpacity={0} />
                   <path d={`M${x1},${y1} Q${mx},${my - 30} ${x2},${y2}`} fill="none" stroke={col} strokeWidth={1.5} strokeOpacity={0.5} strokeDasharray={dash} filter={`url(#glow-${conn.id})`} />
                   {conn.label && (
                     <text x={mx} y={my - 35} textAnchor="middle" fill={col} fontSize={9} fontWeight="600" opacity={0.7}>{conn.label}</text>
@@ -229,10 +236,19 @@ export function DcDiagram({ equipment, connections, selectedId, onSelect, onExpa
               <div
                 key={eq.id}
                 data-node="1"
-                onClick={e => { e.stopPropagation(); onSelect(eq); }}
+                onClick={e => { 
+                  e.stopPropagation(); 
+                  if (connectMode && connectMode !== eq.id) {
+                    addConnection({ id: `conn-${Date.now()}`, fromId: connectMode, toId: eq.id, type: 'fiber', speed: '10GbE', label: 'Uplink' });
+                    setConnectMode(null);
+                  } else {
+                    onSelect(eq); 
+                  }
+                }}
                 onDoubleClick={e => { e.stopPropagation(); onExpand(eq); }}
                 onMouseDown={e => {
                   e.stopPropagation();
+                  if (connectMode) return;
                   onSelect(eq);
                   draggingNode.current = eq.id;
                   dragStart.current = { x: e.clientX, y: e.clientY, eqX: eq.position.x, eqY: eq.position.y };
@@ -240,48 +256,47 @@ export function DcDiagram({ equipment, connections, selectedId, onSelect, onExpa
                 style={{
                   position: 'absolute',
                   left: eq.position.x, top: eq.position.y,
-                  width: NODE_W, height: NODE_H,
-                  borderRadius: 8,
-                  background: isSelected ? 'rgba(124,58,237,0.4)' : 'rgba(9,11,26,0.95)',
-                  backdropFilter: 'blur(12px)',
-                  border: `1px solid ${isSelected ? sc : `${sc}40`}`,
-                  boxShadow: isSelected
-                    ? `0 0 30px ${sc}60, 0 20px 40px rgba(0,0,0,0.8)`
-                    : `0 0 12px ${sc}20, 0 10px 20px rgba(0,0,0,0.6)`,
+                  width: NODE_W,
                   cursor: 'pointer',
-                  transition: 'border-color 0.2s, box-shadow 0.2s, background 0.2s, transform 0.1s',
-                  display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '8px 12px', gap: 4,
+                  display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8,
                   userSelect: 'none',
-                  transformStyle: 'preserve-3d',
-                  // Elevate from floor
-                  transform: `translateZ(${draggingNode.current === eq.id ? 40 : 10}px)`,
+                  zIndex: draggingNode.current === eq.id ? 100 : 10,
                 }}
-                onMouseEnter={e => { if (!isSelected) (e.currentTarget as HTMLDivElement).style.border = `1px solid ${sc}80`; }}
-                onMouseLeave={e => { if (!isSelected) (e.currentTarget as HTMLDivElement).style.border = `1px solid ${sc}40`; }}
               >
-                {/* 3D Side Faces */}
-                <div style={{ position: 'absolute', right: -10, top: 5, width: 10, height: '100%', background: isSelected ? 'rgba(90,40,180,0.8)' : 'rgba(5,6,15,0.95)', transformOrigin: 'left', transform: 'rotateY(90deg)', border: `1px solid ${sc}40`, borderLeft: 'none', borderRadius: '0 8px 8px 0' }} />
-                <div style={{ position: 'absolute', left: 5, bottom: -10, width: '100%', height: 10, background: isSelected ? 'rgba(90,40,180,0.6)' : 'rgba(4,5,12,0.95)', transformOrigin: 'top', transform: 'rotateX(-90deg)', border: `1px solid ${sc}40`, borderTop: 'none', borderRadius: '0 0 8px 8px' }} />
+                {/* 3D Image */}
+                <div style={{ width: 140, height: 140, position: 'relative', filter: isSelected ? `drop-shadow(0 0 20px ${sc}80)` : 'drop-shadow(0 10px 15px rgba(0,0,0,0.8))', transition: 'all 0.2s', transform: isSelected ? 'scale(1.05)' : 'scale(1)' }}>
+                  <img 
+                    src={`/assets/3d/${eq.type === 'switch-core' ? 'switch' : eq.type === 'bng' ? 'router' : ['server', 'router', 'switch', 'firewall'].includes(eq.type) ? eq.type : 'server'}.png`} 
+                    style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                    alt={eq.type}
+                    draggable={false}
+                  />
+                  {/* Status dot */}
+                  <div style={{ position: 'absolute', top: 10, right: 10, width: 10, height: 10, borderRadius: '50%', background: sc, boxShadow: `0 0 12px ${sc}`, animation: eq.status === 'critical' ? 'neon-pulse 1s infinite' : eq.status === 'warning' ? 'neon-pulse 2s infinite' : 'none' }} />
+                </div>
+                
+                {/* Label Card */}
+                <div style={{ background: isSelected ? 'rgba(124,58,237,0.3)' : 'rgba(9,11,26,0.85)', backdropFilter: 'blur(12px)', border: `1px solid ${isSelected ? sc : 'rgba(255,255,255,0.1)'}`, padding: '6px 10px', borderRadius: 8, textAlign: 'center', boxShadow: '0 4px 12px rgba(0,0,0,0.5)', width: '100%' }}>
+                  <div style={{ fontSize: 9, fontWeight: 800, letterSpacing: '0.08em', color: 'rgba(167,139,250,0.55)', textTransform: 'uppercase', marginBottom: 2 }}>{eqLabel(eq.type)}</div>
+                  <div style={{ fontSize: 12, fontWeight: 800, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{eq.name}</div>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 }}>
+                    <span style={{ fontSize: 9, color: 'rgba(255,255,255,0.4)', fontFamily: 'monospace' }}>{eq.ip}</span>
+                    <div style={{ display: 'flex', gap: 6, fontSize: 9, color: 'rgba(255,255,255,0.4)' }}>
+                      <span>CPU <span style={{ color: eq.metrics.cpu > 80 ? '#EF4444' : sc }}>{eq.metrics.cpu}%</span></span>
+                      <span>MEM <span style={{ color: eq.metrics.memory > 85 ? '#EF4444' : '#22D3EE' }}>{eq.metrics.memory}%</span></span>
+                      {eq.metrics.ping !== undefined && <span>{eq.metrics.ping}ms</span>}
+                    </div>
+                  </div>
+                </div>
 
-                {/* Status dot + type label */}
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span style={{ fontSize: 9, fontWeight: 800, letterSpacing: '0.08em', color: 'rgba(167,139,250,0.55)', textTransform: 'uppercase' }}>{eqLabel(eq.type)}</span>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                    <div style={{ width: 6, height: 6, borderRadius: '50%', background: sc, boxShadow: `0 0 6px ${sc}`, animation: eq.status === 'critical' ? 'neon-pulse 1s infinite' : eq.status === 'warning' ? 'neon-pulse 2s infinite' : 'none' }} />
+                {/* Floating controls when selected */}
+                {isSelected && (
+                  <div style={{ position: 'absolute', top: -10, right: -20, display: 'flex', gap: 4, zIndex: 110 }}>
+                    <button type="button" onClick={e => { e.stopPropagation(); setConnectMode(eq.id); }} style={{ background: 'rgba(34,211,238,0.2)', border: '1px solid rgba(34,211,238,0.5)', color: '#22D3EE', padding: '6px 12px', borderRadius: 8, fontSize: 11, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4, boxShadow: '0 4px 12px rgba(0,0,0,0.5)', backdropFilter: 'blur(8px)' }}>
+                      <Cable style={{ width: 14, height: 14 }} /> Conectar
+                    </button>
                   </div>
-                </div>
-                {/* Name */}
-                <div style={{ fontSize: 12, fontWeight: 800, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{eq.name}</div>
-                {/* IP + metrics */}
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span style={{ fontSize: 9, color: 'rgba(255,255,255,0.35)', fontFamily: 'monospace' }}>{eq.ip}</span>
-                  <div style={{ display: 'flex', gap: 8, fontSize: 9, color: 'rgba(255,255,255,0.4)' }}>
-                    <span>CPU <span style={{ color: eq.metrics.cpu > 80 ? '#EF4444' : sc }}>{eq.metrics.cpu}%</span></span>
-                    <span>MEM <span style={{ color: eq.metrics.memory > 85 ? '#EF4444' : '#22D3EE' }}>{eq.metrics.memory}%</span></span>
-                  </div>
-                </div>
-                {/* Top glow line */}
-                {isSelected && <div style={{ position: 'absolute', top: 0, left: 16, right: 16, height: 1, background: `linear-gradient(90deg, transparent, ${sc}90, transparent)` }} />}
+                )}
               </div>
             );
           })}
