@@ -5,6 +5,7 @@ import { serversRouter } from './routes/servers.js';
 import { dashboardRouter } from './routes/dashboard.js';
 import { authMiddleware } from './middleware/auth.js';
 import { adminRouter } from './routes/admin.js';
+import { datacenterRouter } from './routes/datacenter.js';
 import { auditApiMiddleware } from './middleware/audit.js';
 import { startBackupAutomationLoop } from './automation/backupAutomation.js';
 import { startServerMetricsCollectionLoop } from './automation/serverMetricsCollectionLoop.js';
@@ -38,6 +39,7 @@ app.use('/api/auth', authRouter);
 app.use('/api/servers', authMiddleware, auditApiMiddleware, serversRouter);
 app.use('/api/dashboard', authMiddleware, auditApiMiddleware, dashboardRouter);
 app.use('/api/admin', authMiddleware, auditApiMiddleware, adminRouter);
+app.use('/api/datacenter', authMiddleware, auditApiMiddleware, datacenterRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ error: 'Não encontrado' });

@@ -150,12 +150,12 @@ export function ServerAdministrationPage(): ReactElement {
         </p>
       ) : null}
       {msg ? (
-        <p className="rounded-xl border border-accent/30 bg-accent/10 px-3 py-2 text-sm text-accent">{msg}</p>
+        <p className="rounded-xl border px-3 py-2 text-sm" style={{ borderColor:'rgba(167,139,250,0.3)', background:'rgba(124,58,237,0.1)', color:'#A78BFA' }}>{msg}</p>
       ) : null}
 
       <section className="rounded-2xl border border-white/[0.06] bg-surface-card p-4 shadow-card">
         <div className="mb-3 flex items-center gap-2">
-          <Users className="h-4 w-4 text-sky-300" strokeWidth={1.75} />
+          <Users className="h-4 w-4 text-purple-300" strokeWidth={1.75} />
           <h3 className="text-sm font-semibold text-white">Usuários do sistema</h3>
         </div>
         <div className="grid gap-2 sm:grid-cols-4">
@@ -184,7 +184,12 @@ export function ServerAdministrationPage(): ReactElement {
           <button
             type="button"
             onClick={() => void createUser()}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-3 py-2 text-sm font-semibold text-surface hover:bg-accent/90"
+            className="inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-white"
+            style={{
+              background: 'linear-gradient(135deg,#7C3AED,#2563EB)',
+              border: '1px solid rgba(167,139,250,0.35)',
+              boxShadow: '0 4px 14px rgba(124,58,237,0.35)',
+            }}
           >
             <UserPlus className="h-4 w-4" />
             Adicionar
@@ -198,7 +203,7 @@ export function ServerAdministrationPage(): ReactElement {
             >
               <span className="font-mono text-white/85">{u.username}</span>
               <div className="flex items-center gap-2">
-                <span className={`rounded px-2 py-0.5 text-xs ${u.isAdmin ? 'bg-sky-500/20 text-sky-200' : 'bg-white/10 text-white/70'}`}>
+                <span className={`rounded px-2 py-0.5 text-xs ${u.isAdmin ? 'bg-purple-500/20 text-purple-200' : 'bg-white/10 text-white/70'}`}>
                   {u.isAdmin ? 'Administrativo' : 'Padrão'}
                 </span>
                 <button
@@ -258,7 +263,7 @@ export function ServerAdministrationPage(): ReactElement {
                 <span className="font-mono text-white/40">{new Date(a.at).toLocaleString('pt-BR')}</span>
                 <span
                   className="rounded px-1.5 py-0.5 font-semibold font-mono"
-                  style={{ background: 'rgba(56,189,248,0.12)', color: '#38bdf8', fontSize: '10px' }}
+                  style={{ background: 'rgba(124,58,237,0.12)', color: '#A78BFA', fontSize: '10px' }}
                 >
                   {a.username}
                 </span>
@@ -304,7 +309,8 @@ export function ServerAdministrationPage(): ReactElement {
             <button
               type="button"
               onClick={() => void loadAll()}
-              className="rounded border border-accent/40 px-2 py-1 text-xs text-accent hover:bg-accent/10"
+              className="rounded border px-2 py-1 text-xs"
+              style={{ borderColor:'rgba(167,139,250,0.35)', color:'#A78BFA', background:'rgba(124,58,237,0.08)' }}
             >
               Atualizar
             </button>

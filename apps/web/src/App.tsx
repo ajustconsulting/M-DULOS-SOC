@@ -4,6 +4,7 @@ import { useAuth } from './context/AuthContext';
 import { AppLayout } from './components/AppLayout';
 import { LoginPage } from './pages/LoginPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { DnsDashboardPage } from './pages/DnsDashboardPage';
 import { ServersPage } from './pages/ServersPage';
 import { ServerManagePage } from './pages/ServerManagePage';
 import { ZonesPage } from './pages/ZonesPage';
@@ -14,6 +15,7 @@ import { ServerFilesPage } from './pages/ServerFilesPage';
 import { NewDnsServerPage } from './pages/NewDnsServerPage';
 import { ServerAdministrationPage } from './pages/ServerAdministrationPage';
 import { CompareServersPage } from './pages/CompareServersPage';
+import { DatacenterPage } from './pages/datacenter/DcLayout';
 
 function Protected({ children }: { children: ReactElement }): ReactElement {
   const { user, ready } = useAuth();
@@ -65,6 +67,7 @@ export function App(): ReactElement {
       >
         <Route index element={<DashboardPage />} />
         <Route path="servidores" element={<ServersPage />} />
+        <Route path="servidores/visao-geral" element={<DnsDashboardPage />} />
         <Route path="servidores/novo-dns" element={<NewDnsServerPage />} />
         <Route path="administracao-servidor" element={<ServerAdministrationPage />} />
         <Route path="comparar-servidores" element={<CompareServersPage />} />
@@ -77,6 +80,14 @@ export function App(): ReactElement {
           <Route path="logs" element={<LogsPage />} />
           <Route path="arquivos" element={<ServerFilesPage />} />
         </Route>
+        <Route
+          path="datacenter"
+          element={
+            <Protected>
+              <DatacenterPage />
+            </Protected>
+          }
+        />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

@@ -418,10 +418,10 @@ export function AddServerModal({ open, onClose, onCreated, onUpdated, serverToEd
             {sshTest.status !== 'idle' && (
               <div className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm"
                 style={{
-                  background: sshTest.status === 'ok' ? 'rgba(52,211,153,0.1)' : sshTest.status === 'error' ? 'rgba(248,113,113,0.1)' : 'rgba(56,189,248,0.08)',
-                  border: `1px solid ${sshTest.status === 'ok' ? 'rgba(52,211,153,0.3)' : sshTest.status === 'error' ? 'rgba(248,113,113,0.3)' : 'rgba(56,189,248,0.2)'}`,
+                  background: sshTest.status === 'ok' ? 'rgba(52,211,153,0.1)' : sshTest.status === 'error' ? 'rgba(248,113,113,0.1)' : 'rgba(124,58,237,0.08)',
+                  border: `1px solid ${sshTest.status === 'ok' ? 'rgba(52,211,153,0.3)' : sshTest.status === 'error' ? 'rgba(248,113,113,0.3)' : 'rgba(124,58,237,0.2)'}`,
                 }}>
-                {sshTest.status === 'testing' && <Loader2 className="h-4 w-4 animate-spin text-sky-300" />}
+                {sshTest.status === 'testing' && <Loader2 className="h-4 w-4 animate-spin text-purple-300" />}
                 {sshTest.status === 'ok' && <CheckCircle2 className="h-4 w-4 flex-shrink-0 text-emerald-300" />}
                 {sshTest.status === 'error' && <XCircle className="h-4 w-4 flex-shrink-0 text-red-300" />}
                 <span style={{ color: sshTest.status === 'ok' ? '#6ee7b7' : sshTest.status === 'error' ? '#fca5a5' : '#7dd3fc' }}>
@@ -455,7 +455,7 @@ export function AddServerModal({ open, onClose, onCreated, onUpdated, serverToEd
           >
             {sshTest.status === 'testing'
               ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              : <Wifi className="h-3.5 w-3.5 text-sky-300" />
+              : <Wifi className="h-3.5 w-3.5 text-purple-300" />
             }
             Testar acesso SSH
           </button>

@@ -130,7 +130,7 @@ export function NewDnsServerPage(): ReactElement {
 
   const statusBadge = useMemo(() => {
     if (!job) return null;
-    if (job.status === 'running') return 'text-sky-200 bg-sky-500/20';
+    if (job.status === 'running') return 'text-purple-200 bg-purple-500/20';
     if (job.status === 'success') return 'text-emerald-200 bg-emerald-500/20';
     return 'text-red-200 bg-red-500/20';
   }, [job]);
@@ -139,7 +139,7 @@ export function NewDnsServerPage(): ReactElement {
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <Link to="/servidores" className="text-xs font-medium text-accent/90 hover:text-accent hover:underline">
+          <Link to="/servidores" className="text-xs font-medium hover:underline" style={{ color: 'rgba(167,139,250,0.85)' }}>
             ← Servidores
           </Link>
           <h2 className="mt-2 text-lg font-semibold text-white">
@@ -436,7 +436,12 @@ export function NewDnsServerPage(): ReactElement {
           <button
             type="submit"
             disabled={starting || (job?.status === 'running')}
-            className="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-surface hover:bg-accent/90 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+            style={{
+              background: 'linear-gradient(135deg,#7C3AED,#2563EB)',
+              border: '1px solid rgba(167,139,250,0.35)',
+              boxShadow: '0 4px 16px rgba(124,58,237,0.35)',
+            }}
           >
             {starting ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" strokeWidth={1.75} />}
             {starting ? 'Iniciando...' : 'Provisionar e cadastrar'}

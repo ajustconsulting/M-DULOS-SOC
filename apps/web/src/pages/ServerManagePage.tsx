@@ -586,7 +586,7 @@ export function ServerManagePage(): ReactElement {
                         type="monotone"
                         dataKey="memUsedPct"
                         name="RAM %"
-                        stroke="#38bdf8"
+                        stroke="#A78BFA"
                         strokeWidth={1.5}
                         dot={false}
                         connectNulls
@@ -817,7 +817,7 @@ export function ServerManagePage(): ReactElement {
             <div className="rounded-2xl border border-white/[0.06] bg-surface-card p-4 shadow-card">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <BookMarked className="h-4 w-4 text-sky-300" strokeWidth={1.75} />
+                  <BookMarked className="h-4 w-4 text-purple-300" strokeWidth={1.75} />
                   <p className="text-sm font-semibold text-white">Zonas bind9</p>
                 </div>
                 <Link
@@ -839,7 +839,7 @@ export function ServerManagePage(): ReactElement {
 
           <div className="min-w-0 rounded-2xl border border-white/[0.06] bg-surface-card p-4 shadow-card">
             <div className="flex items-center gap-2">
-              <Globe2 className="h-4 w-4 text-sky-300" strokeWidth={1.75} />
+              <Globe2 className="h-4 w-4 text-purple-300" strokeWidth={1.75} />
               <p className="text-sm font-semibold text-white">Resolução DNS</p>
             </div>
             <p className="mt-1 text-[11px] leading-snug text-white/40">

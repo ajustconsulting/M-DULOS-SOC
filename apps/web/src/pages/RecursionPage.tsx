@@ -469,7 +469,7 @@ export function RecursionPage(): ReactElement {
                 </button>
               </div>
             </div>
-            <div className="rounded-xl border border-white/[0.08] bg-black/25 p-3 transition-colors hover:border-sky-400/30 hover:bg-black/35">
+            <div className="rounded-xl border border-white/[0.08] bg-black/25 p-3 transition-colors hover:border-purple-400/30 hover:bg-black/35">
               <p className="text-[10px] font-semibold uppercase tracking-wide text-white/45">
                 Ficheiro .txt (um domínio por linha)
               </p>
@@ -529,7 +529,7 @@ export function RecursionPage(): ReactElement {
         <div className="rounded-2xl border border-white/[0.06] bg-surface-card p-4 shadow-card">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Globe2 className="h-4 w-4 text-sky-300" strokeWidth={1.75} />
+              <Globe2 className="h-4 w-4 text-purple-300" strokeWidth={1.75} />
               <p className="text-sm font-semibold text-white">
                 Testes DNS detalhados ({paths?.dnsProbeBaseHosts?.length ?? '—'} base
                 {server.dnsProbeExtraHosts?.length
@@ -616,7 +616,7 @@ export function RecursionPage(): ReactElement {
                         <span className="font-mono font-medium text-white/90">{p.host}</span>
                         <div className="flex shrink-0 flex-col items-end gap-0.5">
                           {isExtra ? (
-                            <span className="rounded bg-sky-500/20 px-1 py-0.5 text-[9px] font-semibold text-sky-200">
+                            <span className="rounded bg-purple-500/20 px-1 py-0.5 text-[9px] font-semibold text-purple-200">
                               extra
                             </span>
                           ) : null}

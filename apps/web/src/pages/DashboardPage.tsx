@@ -1,14 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
+import { ModuleCarousel } from '../components/ModuleCarousel';
 import {
-  AlertTriangle,
   Server,
-  Wifi,
-  WifiOff,
-  Globe,
-  GlobeLock,
   Cpu,
-  CheckCircle2,
-  XCircle,
   HardDrive,
   Activity,
 } from 'lucide-react';
@@ -65,11 +59,11 @@ function GlassCard({ children, className = '' }: { children: React.ReactNode; cl
     <div
       className={`rounded-2xl p-5 ${className}`}
       style={{
-        background: 'rgba(5, 13, 30, 0.6)',
+        background: 'rgba(7, 8, 20, 0.72)',
         backdropFilter: 'blur(20px)',
         WebkitBackdropFilter: 'blur(20px)',
-        border: '1px solid rgba(56,189,248,0.1)',
-        boxShadow: '0 8px 32px rgba(0,0,0,0.4)',
+        border: '1px solid rgba(124,58,237,0.18)',
+        boxShadow: '0 8px 32px rgba(0,0,0,0.45)',
       }}
     >
       {children}
@@ -80,7 +74,7 @@ function GlassCard({ children, className = '' }: { children: React.ReactNode; cl
 function SectionTitle({ icon: Icon, label }: { icon: typeof Server; label: string }): ReactElement {
   return (
     <div className="mb-4 flex items-center gap-2.5">
-      <div className="flex h-7 w-7 items-center justify-center rounded-lg" style={{ background: 'rgba(56,189,248,0.12)', color: '#38bdf8' }}>
+      <div className="flex h-7 w-7 items-center justify-center rounded-lg" style={{ background: 'rgba(124,58,237,0.15)', color: '#A78BFA' }}>
         <Icon className="h-3.5 w-3.5" strokeWidth={2} />
       </div>
       <p className="text-sm font-semibold text-white/80">{label}</p>
@@ -109,7 +103,7 @@ function CircleGauge({ pct, size = 88, color, label, value }: {
           <circle
             cx={size / 2} cy={size / 2} r={r}
             fill="none"
-            stroke="rgba(56,189,248,0.08)"
+            stroke="rgba(124,58,237,0.12)"
             strokeWidth={8}
           />
           {/* Progress */}
@@ -129,7 +123,7 @@ function CircleGauge({ pct, size = 88, color, label, value }: {
           <span className="text-sm font-bold" style={{ color }}>{value}</span>
         </div>
       </div>
-      <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'rgba(56,189,248,0.5)' }}>
+      <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'rgba(167,139,250,0.5)' }}>
         {label}
       </span>
     </div>
@@ -196,7 +190,7 @@ function formatUptime(sec: number): string {
 function gaugeColor(pct: number): string {
   if (pct > 85) return '#f87171';
   if (pct > 65) return '#fbbf24';
-  return '#38bdf8';
+  return '#22D3EE';
 }
 
 const MAX_HISTORY = 30;
@@ -239,104 +233,143 @@ export function DashboardPage(): ReactElement {
   const memPct = app?.memUsedPct ?? 0;
   const loadPct = app ? Math.min(100, (app.load1 / (app.cpuCount || 1)) * 100) : 0;
 
-  return (
-    <div className="space-y-4" style={{ paddingBottom: '1.5rem' }}>
 
-      {/* ── 1. App Resources ─── */}
+  return (
+    <div className="space-y-6" style={{ paddingBottom: '1.5rem' }}>
+
+      {/* ── HERO ── */}
+      <div
+        className="relative overflow-hidden"
+        style={{
+          background: 'rgba(9,11,26,0.75)',
+          backdropFilter: 'blur(24px)',
+          WebkitBackdropFilter: 'blur(24px)',
+          border: '1px solid rgba(124,58,237,0.2)',
+          borderTop: '1px solid rgba(167,139,250,0.3)',
+          borderRadius: 24,
+          padding: '2.5rem 2rem',
+          boxShadow: '0 12px 40px rgba(0,0,0,0.5), inset 0 1px 0 rgba(167,139,250,0.08)',
+        }}
+      >
+        {/* Decorative glow blobs */}
+        <div style={{ position:'absolute', top:'-40%', right:'-5%', width:'35%', height:'200%', background:'radial-gradient(circle, rgba(124,58,237,0.12) 0%, transparent 70%)', pointerEvents:'none' }} />
+        <div style={{ position:'absolute', bottom:'-30%', left:'30%', width:'25%', height:'150%', background:'radial-gradient(circle, rgba(34,211,238,0.07) 0%, transparent 70%)', pointerEvents:'none' }} />
+        {/* Top accent line */}
+        <div style={{ position:'absolute', top:0, left:32, right:32, height:1, background:'linear-gradient(90deg, transparent, rgba(167,139,250,0.5), transparent)' }} />
+
+        <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:'2rem', flexWrap:'wrap', position:'relative' }}>
+          <div style={{ maxWidth: 520 }}>
+            <div style={{ display:'inline-flex', alignItems:'center', gap:8, borderRadius:99, padding:'4px 14px', marginBottom:16, background:'rgba(124,58,237,0.1)', border:'1px solid rgba(124,58,237,0.3)' }}>
+              <div style={{ width:7, height:7, borderRadius:'50%', background:'#22C55E', boxShadow:'0 0 6px #22C55E' }} />
+              <span style={{ fontSize:10, fontWeight:700, color:'#4ADE80', letterSpacing:'0.08em' }}>MÓDULO DNS OPERACIONAL</span>
+            </div>
+            <h2 style={{ margin:'0 0 12px', fontSize:'1.65rem', fontWeight:800, color:'#fff', lineHeight:1.25 }}>
+              Gerencie seus módulos de{' '}
+              <span style={{ background:'linear-gradient(135deg,#A78BFA,#22D3EE)', WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent', backgroundClip:'text' }}>
+                infraestrutura
+              </span>{' '}em um só lugar
+            </h2>
+            <p style={{ margin:'0 0 24px', fontSize:14, color:'rgba(255,255,255,0.5)', lineHeight:1.65 }}>
+              Acompanhe o status, disponibilidade e acesso aos módulos operacionais do SOC.
+            </p>
+
+          </div>
+
+          {/* Decorative abstract SVG */}
+          <div className="animate-float" style={{ flexShrink:0, opacity:0.65 }}>
+            <svg width="160" height="160" viewBox="0 0 160 160" fill="none">
+              <circle cx="80" cy="80" r="60" stroke="rgba(124,58,237,0.25)" strokeWidth="1"/>
+              <circle cx="80" cy="80" r="44" stroke="rgba(37,99,235,0.2)" strokeWidth="1" strokeDasharray="4 4"/>
+              <circle cx="80" cy="80" r="28" stroke="rgba(34,211,238,0.3)" strokeWidth="1.5"/>
+              <circle cx="80" cy="80" r="8" fill="rgba(124,58,237,0.5)"/>
+              {[0,60,120,180,240,300].map(deg=>(
+                <g key={deg} transform={`rotate(${deg} 80 80)`}>
+                  <line x1="80" y1="36" x2="80" y2="52" stroke="rgba(167,139,250,0.4)" strokeWidth="1.5" strokeLinecap="round"/>
+                  <circle cx="80" cy="34" r="3" fill="rgba(124,58,237,0.7)"/>
+                </g>
+              ))}
+              {[30,90,150,210,270,330].map(deg=>(
+                <line key={deg} x1={80+44*Math.cos(deg*Math.PI/180)} y1={80+44*Math.sin(deg*Math.PI/180)} x2={80+60*Math.cos(deg*Math.PI/180)} y2={80+60*Math.sin(deg*Math.PI/180)} stroke="rgba(34,211,238,0.25)" strokeWidth="1" strokeLinecap="round"/>
+              ))}
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      {/* ── MODULE CAROUSEL ── */}
+      <div
+        style={{
+          background: 'rgba(9,11,26,0.65)',
+          backdropFilter: 'blur(20px)',
+          WebkitBackdropFilter: 'blur(20px)',
+          border: '1px solid rgba(124,58,237,0.15)',
+          borderRadius: 24,
+          padding: '1.75rem',
+          boxShadow: '0 8px 32px rgba(0,0,0,0.4)',
+        }}
+      >
+        <ModuleCarousel />
+      </div>
+
+      {/* ── App Resources ── */}
       <GlassCard>
         <SectionTitle icon={Cpu} label="Recursos do servidor da aplicação" />
-
         {loading && !app ? (
           <p className="text-sm" style={{ color: 'rgba(255,255,255,0.35)' }}>Carregando métricas…</p>
         ) : (
           <div className="space-y-5">
-            {/* ── 4 metric tiles ── */}
+            {/* 4 metric tiles */}
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {/* RAM */}
-              <div
-                className="flex flex-col items-center gap-3 rounded-2xl p-4"
-                style={{ background: 'rgba(56,189,248,0.05)', border: '1px solid rgba(56,189,248,0.1)' }}
-              >
-                <CircleGauge
-                  pct={memPct}
-                  size={96}
-                  color={gaugeColor(memPct)}
-                  label=""
-                  value={app ? `${app.memUsedPct}%` : '—'}
-                />
+              <div className="flex flex-col items-center gap-3 rounded-2xl p-4" style={{ background: 'rgba(124,58,237,0.05)', border: '1px solid rgba(124,58,237,0.14)' }}>
+                <CircleGauge pct={memPct} size={96} color={gaugeColor(memPct)} label="" value={app ? `${app.memUsedPct}%` : '—'} />
                 <div className="text-center">
-                  <p className="text-xs font-bold uppercase tracking-widest" style={{ color: 'rgba(56,189,248,0.55)' }}>Memória RAM</p>
+                  <p className="text-xs font-bold uppercase tracking-widest" style={{ color: 'rgba(167,139,250,0.65)' }}>Memória RAM</p>
                   <p className="mt-0.5 text-[11px]" style={{ color: 'rgba(255,255,255,0.4)' }}>Uso atual</p>
                 </div>
               </div>
 
-              {/* CPU / Load */}
-              <div
-                className="flex flex-col items-center gap-3 rounded-2xl p-4"
-                style={{ background: 'rgba(56,189,248,0.05)', border: '1px solid rgba(56,189,248,0.1)' }}
-              >
-                <CircleGauge
-                  pct={loadPct}
-                  size={96}
-                  color={gaugeColor(loadPct)}
-                  label=""
-                  value={app ? String(app.load1) : '—'}
-                />
+              {/* CPU Load */}
+              <div className="flex flex-col items-center gap-3 rounded-2xl p-4" style={{ background: 'rgba(124,58,237,0.05)', border: '1px solid rgba(124,58,237,0.14)' }}>
+                <CircleGauge pct={loadPct} size={96} color={gaugeColor(loadPct)} label="" value={app ? String(app.load1) : '—'} />
                 <div className="text-center">
-                  <p className="text-xs font-bold uppercase tracking-widest" style={{ color: 'rgba(56,189,248,0.55)' }}>CPU</p>
-                  <p className="mt-0.5 text-[11px]" style={{ color: 'rgba(255,255,255,0.4)' }}>
-                    {app ? `${app.cpuCount} núcleos` : '—'}
-                  </p>
+                  <p className="text-xs font-bold uppercase tracking-widest" style={{ color: 'rgba(167,139,250,0.65)' }}>CPU</p>
+                  <p className="mt-0.5 text-[11px]" style={{ color: 'rgba(255,255,255,0.4)' }}>{app ? `${app.cpuCount} núcleos` : '—'}</p>
                 </div>
               </div>
 
               {/* CPU count */}
-              <div
-                className="flex flex-col items-center justify-center gap-2 rounded-2xl p-4"
-                style={{ background: 'rgba(56,189,248,0.05)', border: '1px solid rgba(56,189,248,0.1)', minHeight: 160 }}
-              >
-                <div
-                  className="flex h-16 w-16 items-center justify-center rounded-2xl"
-                  style={{ background: 'rgba(56,189,248,0.12)', boxShadow: '0 0 20px rgba(56,189,248,0.15)' }}
-                >
-                  <span className="text-2xl font-black" style={{ color: '#38bdf8' }}>
-                    {app?.cpuCount ?? '—'}
-                  </span>
+              <div className="flex flex-col items-center justify-center gap-2 rounded-2xl p-4" style={{ background: 'rgba(124,58,237,0.05)', border: '1px solid rgba(124,58,237,0.14)', minHeight: 160 }}>
+                <div className="flex h-16 w-16 items-center justify-center rounded-2xl" style={{ background: 'rgba(124,58,237,0.15)', boxShadow: '0 0 20px rgba(124,58,237,0.18)' }}>
+                  <span className="text-2xl font-black" style={{ color: '#A78BFA' }}>{app?.cpuCount ?? '—'}</span>
                 </div>
                 <div className="text-center">
-                  <p className="text-xs font-bold uppercase tracking-widest" style={{ color: 'rgba(56,189,248,0.55)' }}>Núcleos CPU</p>
+                  <p className="text-xs font-bold uppercase tracking-widest" style={{ color: 'rgba(167,139,250,0.65)' }}>Núcleos CPU</p>
                   <p className="mt-0.5 text-[11px]" style={{ color: 'rgba(255,255,255,0.4)' }}>Processadores</p>
                 </div>
               </div>
 
               {/* Uptime */}
-              <div
-                className="flex flex-col items-center justify-center gap-2 rounded-2xl p-4"
-                style={{ background: 'rgba(167,139,250,0.05)', border: '1px solid rgba(167,139,250,0.12)', minHeight: 160 }}
-              >
-                <div
-                  className="flex h-16 w-16 items-center justify-center rounded-2xl"
-                  style={{ background: 'rgba(167,139,250,0.12)', boxShadow: '0 0 20px rgba(167,139,250,0.15)' }}
-                >
-                  <span className="text-lg font-black leading-tight text-center" style={{ color: '#a78bfa' }}>
-                    {app ? formatUptime(app.uptimeSec) : '—'}
-                  </span>
+              <div className="flex flex-col items-center justify-center gap-2 rounded-2xl p-4" style={{ background: 'rgba(34,211,238,0.04)', border: '1px solid rgba(34,211,238,0.12)', minHeight: 160 }}>
+                <div className="flex h-16 w-16 items-center justify-center rounded-2xl" style={{ background: 'rgba(34,211,238,0.1)', boxShadow: '0 0 20px rgba(34,211,238,0.12)' }}>
+                  <span className="text-lg font-black leading-tight text-center" style={{ color: '#22D3EE' }}>{app ? formatUptime(app.uptimeSec) : '—'}</span>
                 </div>
                 <div className="text-center">
-                  <p className="text-xs font-bold uppercase tracking-widest" style={{ color: 'rgba(167,139,250,0.55)' }}>Uptime</p>
+                  <p className="text-xs font-bold uppercase tracking-widest" style={{ color: 'rgba(34,211,238,0.65)' }}>Uptime</p>
                   <p className="mt-0.5 text-[11px]" style={{ color: 'rgba(255,255,255,0.4)' }}>Tempo online</p>
                 </div>
               </div>
             </div>
 
-            {/* ── 2 wide sparklines ── */}
+
+            {/* ── Sparklines ── */}
             <div className="grid gap-3 sm:grid-cols-2">
               {/* RAM chart */}
-              <div className="rounded-2xl px-4 py-3" style={{ background: 'rgba(5,13,30,0.5)', border: '1px solid rgba(56,189,248,0.08)' }}>
+              <div className="rounded-2xl px-4 py-3" style={{ background: 'rgba(7,8,20,0.6)', border: '1px solid rgba(124,58,237,0.12)' }}>
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
                     <HardDrive className="h-3.5 w-3.5" style={{ color: gaugeColor(memPct) }} strokeWidth={2} />
-                    <span className="text-[11px] font-semibold text-white/70">RAM — histórico da sessão</span>
+                    <span className="text-[11px] font-semibold text-white/60">RAM — histórico da sessão</span>
                   </div>
                   <span className="text-xs font-bold" style={{ color: gaugeColor(memPct) }}>
                     {app?.memUsedPct ?? '—'}%
@@ -346,11 +379,11 @@ export function DashboardPage(): ReactElement {
               </div>
 
               {/* Load chart */}
-              <div className="rounded-2xl px-4 py-3" style={{ background: 'rgba(5,13,30,0.5)', border: '1px solid rgba(56,189,248,0.08)' }}>
+              <div className="rounded-2xl px-4 py-3" style={{ background: 'rgba(7,8,20,0.6)', border: '1px solid rgba(124,58,237,0.12)' }}>
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
                     <Activity className="h-3.5 w-3.5" style={{ color: gaugeColor(loadPct) }} strokeWidth={2} />
-                    <span className="text-[11px] font-semibold text-white/70">CPU — histórico da sessão</span>
+                    <span className="text-[11px] font-semibold text-white/60">CPU — histórico da sessão</span>
                   </div>
                   <span className="text-xs font-bold" style={{ color: gaugeColor(loadPct) }}>
                     {app?.load1 ?? '—'}
@@ -362,130 +395,6 @@ export function DashboardPage(): ReactElement {
           </div>
         )}
       </GlassCard>
-
-
-      {/* ── 2. Servers overview ─── */}
-      <GlassCard>
-        <SectionTitle icon={Server} label={`Visão geral de todos os servidores (${data?.serverCount ?? 0})`} />
-        {!data || data.servers.length === 0 ? (
-          <p className="text-sm" style={{ color: 'rgba(255,255,255,0.35)' }}>Nenhum servidor cadastrado.</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] text-sm">
-              <thead>
-                <tr style={{ borderBottom: '1px solid rgba(56,189,248,0.08)' }}>
-                  {['Nome', 'Host', 'Motor', 'CPU', 'RAM', 'SSH', 'DNS', 'Coleta'].map((h) => (
-                    <th key={h} className="pb-2.5 pr-4 text-left text-[10px] font-bold uppercase tracking-wider" style={{ color: 'rgba(56,189,248,0.5)' }}>
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {data.servers.map((s) => (
-                  <tr key={s.id} style={{ borderBottom: '1px solid rgba(56,189,248,0.04)' }}>
-                    <td className="py-2.5 pr-4 font-semibold text-white/90">{s.name}</td>
-                    <td className="py-2.5 pr-4 font-mono text-[11px]" style={{ color: 'rgba(255,255,255,0.45)' }}>{s.host}</td>
-                    <td className="py-2.5 pr-4 text-[11px]" style={{ color: 'rgba(56,189,248,0.7)' }}>{s.engine}</td>
-                    <td className="py-2.5 pr-4">
-                      {s.load1 != null ? (
-                        <span className="text-[11px] font-semibold" style={{ color: s.load1 > 2 ? '#f87171' : 'rgba(255,255,255,0.7)' }}>
-                          {s.load1.toFixed(2)}
-                        </span>
-                      ) : <span style={{ color: 'rgba(255,255,255,0.2)' }}>—</span>}
-                    </td>
-                    <td className="py-2.5 pr-4">
-                      {s.memUsedPct != null ? (
-                        <span className="text-[11px] font-semibold" style={{ color: s.memUsedPct > 85 ? '#f87171' : 'rgba(255,255,255,0.7)' }}>
-                          {s.memUsedPct}%
-                        </span>
-                      ) : <span style={{ color: 'rgba(255,255,255,0.2)' }}>—</span>}
-                    </td>
-                    <td className="py-2.5 pr-4">
-                      {s.lastSshOk === true
-                        ? <span className="flex items-center gap-1 text-[11px]" style={{ color: '#38bdf8' }}><Wifi className="h-3 w-3" />OK</span>
-                        : s.lastSshOk === false
-                          ? <span className="flex items-center gap-1 text-[11px]" style={{ color: '#f87171' }}><WifiOff className="h-3 w-3" />Erro</span>
-                          : <span style={{ color: 'rgba(255,255,255,0.2)' }}>—</span>}
-                    </td>
-                    <td className="py-2.5 pr-4">
-                      {s.lastDnsResolutionOk === true
-                        ? <span className="flex items-center gap-1 text-[11px]" style={{ color: '#86efac' }}><Globe className="h-3 w-3" />OK</span>
-                        : s.lastDnsResolutionOk === false
-                          ? <span className="flex items-center gap-1 text-[11px]" style={{ color: '#fbbf24' }}><GlobeLock className="h-3 w-3" />Falhou</span>
-                          : <span style={{ color: 'rgba(255,255,255,0.2)' }}>—</span>}
-                    </td>
-                    <td className="py-2.5 text-[10px]" style={{ color: 'rgba(255,255,255,0.3)' }}>
-                      {s.collectedAt ? new Date(s.collectedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '—'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </GlassCard>
-
-      {/* ── 3. Error rows ─── */}
-      <div className="grid gap-4 lg:grid-cols-2">
-        <GlassCard>
-          <SectionTitle icon={WifiOff} label={`Hosts com erro SSH (${data?.hostsWithSshError.length ?? 0})`} />
-          {!data || data.hostsWithSshError.length === 0 ? (
-            <div className="flex items-center gap-2 text-sm" style={{ color: 'rgba(34,197,94,0.8)' }}>
-              <CheckCircle2 className="h-4 w-4" strokeWidth={2} />
-              Todos os hosts acessíveis via SSH
-            </div>
-          ) : (
-            <div className="space-y-2">
-              {data.hostsWithSshError.map((s) => (
-                <div key={s.id} className="rounded-xl px-3 py-2.5" style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)' }}>
-                  <div className="flex items-center gap-2">
-                    <XCircle className="h-4 w-4 shrink-0" style={{ color: '#f87171' }} strokeWidth={2} />
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-white/90">{s.name}</p>
-                      <p className="font-mono text-[11px]" style={{ color: 'rgba(255,255,255,0.45)' }}>{s.host}</p>
-                    </div>
-                  </div>
-                  {s.lastSSHError && (
-                    <p className="mt-1.5 rounded-lg px-2 py-1 font-mono text-[10px] leading-relaxed" style={{ background: 'rgba(239,68,68,0.1)', color: '#fca5a5' }}>
-                      {s.lastSSHError}
-                    </p>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </GlassCard>
-
-        <GlassCard>
-          <SectionTitle icon={GlobeLock} label={`Hosts com erro DNS (${data?.hostsWithDnsError.length ?? 0})`} />
-          {!data || data.hostsWithDnsError.length === 0 ? (
-            <div className="flex items-center gap-2 text-sm" style={{ color: 'rgba(34,197,94,0.8)' }}>
-              <CheckCircle2 className="h-4 w-4" strokeWidth={2} />
-              Resolução DNS OK em todos os hosts
-            </div>
-          ) : (
-            <div className="space-y-2">
-              {data.hostsWithDnsError.map((s) => (
-                <div key={s.id} className="rounded-xl px-3 py-2.5" style={{ background: 'rgba(251,191,36,0.07)', border: '1px solid rgba(251,191,36,0.2)' }}>
-                  <div className="flex items-center gap-2">
-                    <AlertTriangle className="h-4 w-4 shrink-0" style={{ color: '#fbbf24' }} strokeWidth={2} />
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-white/90">{s.name}</p>
-                      <p className="font-mono text-[11px]" style={{ color: 'rgba(255,255,255,0.45)' }}>{s.host} · {s.engine}</p>
-                    </div>
-                  </div>
-                  {s.lastDnsResolutionError && (
-                    <p className="mt-1.5 rounded-lg px-2 py-1 font-mono text-[10px] leading-relaxed" style={{ background: 'rgba(251,191,36,0.08)', color: '#fde68a' }}>
-                      {s.lastDnsResolutionError}
-                    </p>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </GlassCard>
-      </div>
     </div>
   );
 }

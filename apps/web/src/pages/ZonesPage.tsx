@@ -109,7 +109,7 @@ export function ZonesPage(): ReactElement {
       <div className="rounded-2xl border border-white/[0.06] bg-surface-card p-4 shadow-card">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <BookMarked className="h-4 w-4 text-sky-300" strokeWidth={1.75} />
+            <BookMarked className="h-4 w-4 text-purple-300" strokeWidth={1.75} />
             <p className="text-sm font-semibold text-white">Zonas bind9</p>
           </div>
           <button
@@ -159,7 +159,7 @@ export function ZonesPage(): ReactElement {
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-[12px] text-white/90">{z.name}</span>
-                  <span className="rounded bg-sky-500/20 px-1.5 py-0.5 text-[10px] uppercase text-sky-200">
+                  <span className="rounded bg-purple-500/20 px-1.5 py-0.5 text-[10px] uppercase text-purple-200">
                     {z.type}
                   </span>
                 </div>

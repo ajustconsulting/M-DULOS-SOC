@@ -27,15 +27,15 @@ export function MetricCard({
         background: 'rgba(5, 13, 30, 0.6)',
         backdropFilter: 'blur(16px)',
         WebkitBackdropFilter: 'blur(16px)',
-        border: '1px solid rgba(56,189,248,0.1)',
+        border: '1px solid rgba(124,58,237,0.1)',
         boxShadow: '0 4px 20px rgba(0,0,0,0.4)',
       }}
       onMouseEnter={(e) => {
-        (e.currentTarget as HTMLDivElement).style.borderColor = 'rgba(56,189,248,0.2)';
-        (e.currentTarget as HTMLDivElement).style.boxShadow = '0 4px 30px rgba(0,0,0,0.5), 0 0 20px rgba(56,189,248,0.05)';
+        (e.currentTarget as HTMLDivElement).style.borderColor = 'rgba(124,58,237,0.2)';
+        (e.currentTarget as HTMLDivElement).style.boxShadow = '0 4px 30px rgba(0,0,0,0.5), 0 0 20px rgba(124,58,237,0.05)';
       }}
       onMouseLeave={(e) => {
-        (e.currentTarget as HTMLDivElement).style.borderColor = 'rgba(56,189,248,0.1)';
+        (e.currentTarget as HTMLDivElement).style.borderColor = 'rgba(124,58,237,0.1)';
         (e.currentTarget as HTMLDivElement).style.boxShadow = '0 4px 20px rgba(0,0,0,0.4)';
       }}
     >
@@ -52,7 +52,7 @@ export function MetricCard({
           </p>
           {hint ? <p className="mt-0.5 text-[11px]" style={{ color: 'rgba(255,255,255,0.35)' }}>{hint}</p> : null}
           {trend ? (
-            <p className="mt-1.5 text-[11px] font-medium" style={{ color: '#38bdf8' }}>{trend}</p>
+            <p className="mt-1.5 text-[11px] font-medium" style={{ color: '#A78BFA' }}>{trend}</p>
           ) : null}
         </div>
         <div

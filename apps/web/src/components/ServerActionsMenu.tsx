@@ -109,7 +109,7 @@ function TestResultModal({
 
         {/* Logs */}
         <div className="px-5 pb-5">
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-wider" style={{ color: 'rgba(56,189,248,0.5)' }}>
+          <p className="mb-2 text-[10px] font-bold uppercase tracking-wider" style={{ color: 'rgba(124,58,237,0.5)' }}>
             Logs do teste
           </p>
           <div
@@ -347,7 +347,7 @@ export function ServerActionsMenu({ server, onChanged, onDeleted }: Props): Reac
               className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm text-white/85 hover:bg-white/[0.06] disabled:opacity-50"
             >
               {testBusy === 'ssh'
-                ? <Loader2 className="h-4 w-4 animate-spin text-sky-300" strokeWidth={1.75} />
+                ? <Loader2 className="h-4 w-4 animate-spin text-purple-300" strokeWidth={1.75} />
                 : <Wifi className="h-4 w-4 text-white/55" strokeWidth={1.75} />
               }
               Testar conexão SSH
@@ -359,8 +359,8 @@ export function ServerActionsMenu({ server, onChanged, onDeleted }: Props): Reac
               className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm text-white/85 hover:bg-white/[0.06] disabled:opacity-50"
             >
               {testBusy === 'dns'
-                ? <Loader2 className="h-4 w-4 animate-spin text-sky-300" strokeWidth={1.75} />
-                : <Globe className="h-4 w-4 text-sky-300/90" strokeWidth={1.75} />
+                ? <Loader2 className="h-4 w-4 animate-spin text-purple-300" strokeWidth={1.75} />
+                : <Globe className="h-4 w-4 text-purple-300/90" strokeWidth={1.75} />
               }
               Testar resolução DNS
             </button>
@@ -465,7 +465,7 @@ export function ServerActionsMenu({ server, onChanged, onDeleted }: Props): Reac
     <div className="flex items-center justify-end gap-1">
       {/* Busy spinner next to button */}
       {testBusy !== null && (
-        <Loader2 className="h-3.5 w-3.5 animate-spin" style={{ color: '#38bdf8' }} />
+        <Loader2 className="h-3.5 w-3.5 animate-spin" style={{ color: '#A78BFA' }} />
       )}
       <button
         ref={btnRef}

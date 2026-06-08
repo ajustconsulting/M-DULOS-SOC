@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,160 +6,193 @@
 
 :root {
   color-scheme: dark;
+  --soc-purple: #7C3AED;
+  --soc-purple-light: #A78BFA;
+  --soc-blue: #2563EB;
+  --soc-cyan: #22D3EE;
+  --soc-green: #22C55E;
+  --soc-yellow: #FACC15;
+  --soc-bg: #050510;
+  --soc-surface: #090B1A;
+  --soc-surface2: #11142A;
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(0, 243, 255, 0.4) transparent;
+  scrollbar-color: rgba(124, 58, 237, 0.45) transparent;
 }
-
-*::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
-}
-*::-webkit-scrollbar-track {
-  background: transparent;
-}
-*::-webkit-scrollbar-thumb {
-  background: rgba(255, 0, 60, 0.6);
-  border-radius: 99px;
-}
+*::-webkit-scrollbar { width: 5px; height: 5px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: rgba(124, 58, 237, 0.5); border-radius: 99px; }
+*::-webkit-scrollbar-thumb:hover { background: rgba(167, 139, 250, 0.7); }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: #030108;
-  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  background-color: #050510;
+  font-family: 'Space Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif;
 }
 
 /* ============================================================
-   Glassmorphism utilities
+   Glassmorphism utilities — SOC theme
    ============================================================ */
 @layer components {
   .glass {
-    background: rgba(13, 2, 33, 0.75);
+    background: rgba(9, 11, 26, 0.75);
     backdrop-filter: blur(20px) saturate(1.8);
     -webkit-backdrop-filter: blur(20px) saturate(1.8);
-    border: 1px solid rgba(0, 243, 255, 0.25);
-    box-shadow: 0 0 20px rgba(0, 243, 255, 0.08), inset 0 0 15px rgba(255, 0, 60, 0.05);
+    border: 1px solid rgba(124, 58, 237, 0.18);
+    box-shadow: 0 0 30px rgba(124, 58, 237, 0.06), inset 0 0 20px rgba(37, 99, 235, 0.03);
   }
 
   .glass-light {
-    background: rgba(0, 243, 255, 0.05);
+    background: rgba(124, 58, 237, 0.05);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(0, 243, 255, 0.2);
+    border: 1px solid rgba(124, 58, 237, 0.15);
   }
 
   .glass-card {
-    background: rgba(8, 3, 20, 0.8);
+    background: rgba(9, 11, 26, 0.82);
     backdrop-filter: blur(24px) saturate(2);
     -webkit-backdrop-filter: blur(24px) saturate(2);
-    border: 1px solid rgba(255, 0, 60, 0.2);
-    border-top: 1px solid rgba(0, 243, 255, 0.35);
-    border-bottom: 1px solid rgba(188, 19, 254, 0.2);
-    box-shadow: 0 12px 40px rgba(0,0,0,0.8), inset 0 1px 0 rgba(0, 243, 255, 0.15);
+    border: 1px solid rgba(124, 58, 237, 0.22);
+    border-top: 1px solid rgba(167, 139, 250, 0.35);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.8), inset 0 1px 0 rgba(167, 139, 250, 0.1);
   }
 
-  .glow-accent {
-    box-shadow: 0 0 30px rgba(255, 0, 60, 0.25), 0 0 60px rgba(0, 243, 255, 0.2);
+  .btn-soc-primary {
+    background: linear-gradient(135deg, #7C3AED 0%, #2563EB 60%, #22D3EE 100%);
+    border: 1px solid rgba(167, 139, 250, 0.4);
+    box-shadow: 0 4px 20px rgba(124, 58, 237, 0.4), inset 0 1px 0 rgba(255,255,255,0.15);
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
   }
 
-  .input-glass {
-    background: rgba(13, 2, 33, 0.7);
-    border: 1px solid rgba(0, 243, 255, 0.3);
+  .btn-soc-primary:hover {
+    box-shadow: 0 6px 30px rgba(124, 58, 237, 0.65), 0 0 50px rgba(34, 211, 238, 0.18), inset 0 1px 0 rgba(255,255,255,0.2);
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+  }
+
+  .btn-soc-primary:active { transform: translateY(0); }
+
+  .btn-soc-ghost {
+    background: rgba(124, 58, 237, 0.08);
+    border: 1px solid rgba(124, 58, 237, 0.25);
+    color: #A78BFA;
+    font-weight: 600;
+    transition: all 0.25s ease;
+  }
+
+  .btn-soc-ghost:hover {
+    background: rgba(124, 58, 237, 0.15);
+    border-color: rgba(124, 58, 237, 0.5);
+    box-shadow: 0 0 20px rgba(124, 58, 237, 0.2);
+  }
+
+  .nav-active-soc {
+    background: linear-gradient(135deg, rgba(124,58,237,0.22) 0%, rgba(37,99,235,0.1) 100%);
+    border: 1px solid rgba(124, 58, 237, 0.45);
+    color: #A78BFA;
+    box-shadow: 0 0 18px rgba(124, 58, 237, 0.2);
+    text-shadow: 0 0 8px rgba(167,139,250,0.4);
+  }
+
+  .input-soc {
+    background: rgba(9, 11, 26, 0.7);
+    border: 1px solid rgba(124, 58, 237, 0.25);
     backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
     color: #fff;
     transition: all 0.3s ease;
   }
 
-  .input-glass:focus {
+  .input-soc:focus {
     outline: none;
-    border-color: rgba(255, 0, 60, 0.7);
-    background: rgba(255, 0, 60, 0.1);
-    box-shadow: 0 0 0 3px rgba(255, 0, 60, 0.2), 0 0 20px rgba(255, 0, 60, 0.3);
-  }
-
-  .btn-glass-primary {
-    background: linear-gradient(135deg, #ff003c 0%, #bc13fe 50%, #00f3ff 100%);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    box-shadow: 0 4px 20px rgba(255, 0, 60, 0.4), inset 0 1px 0 rgba(255,255,255,0.4);
-    color: #fff;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.8);
-    font-weight: 800;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-    transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
-  }
-
-  .btn-glass-primary:hover {
-    box-shadow: 0 6px 30px rgba(0, 243, 255, 0.5), inset 0 1px 0 rgba(255,255,255,0.5);
-    transform: translateY(-2px);
-    background: linear-gradient(135deg, #00f3ff 0%, #bc13fe 50%, #ff003c 100%);
-  }
-
-  .btn-glass-primary:active {
-    transform: translateY(0);
-  }
-
-  .nav-active {
-    background: linear-gradient(135deg, rgba(255,0,60,0.15) 0%, rgba(0,243,255,0.1) 100%);
-    border: 1px solid rgba(0, 243, 255, 0.5);
-    color: #00f3ff;
-    box-shadow: 0 0 20px rgba(0, 243, 255, 0.3);
-    text-shadow: 0 0 8px rgba(0,243,255,0.5);
+    border-color: rgba(124, 58, 237, 0.7);
+    background: rgba(124, 58, 237, 0.08);
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14), 0 0 20px rgba(124, 58, 237, 0.18);
   }
 }
 
 /* ============================================================
-   Global background animated blobs
+   Global animated background
    ============================================================ */
 #app-bg {
   position: fixed;
   inset: 0;
   z-index: -1;
   overflow: hidden;
-  background: radial-gradient(ellipse at 20% 50%, #1a0525 0%, transparent 60%),
-              radial-gradient(ellipse at 80% 10%, #0d0221 0%, transparent 55%),
-              radial-gradient(ellipse at 50% 90%, #021a24 0%, transparent 60%),
-              #050505;
+  background:
+    radial-gradient(ellipse at 15% 50%, #0d062080 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 15%, #06082080 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 90%, #05051580 0%, transparent 55%),
+    #050510;
 }
 
 #app-bg::before {
   content: '';
   position: absolute;
-  top: -20%;
-  left: -10%;
-  width: 55%;
-  height: 55%;
-  background: radial-gradient(circle, rgba(255,0,60,0.12) 0%, transparent 70%);
-  animation: blob 12s ease-in-out infinite;
+  top: -20%; left: -10%;
+  width: 55%; height: 55%;
+  background: radial-gradient(circle, rgba(124,58,237,0.1) 0%, transparent 70%);
+  animation: blob 14s ease-in-out infinite;
 }
 
 #app-bg::after {
   content: '';
   position: absolute;
-  bottom: -15%;
-  right: -10%;
-  width: 50%;
-  height: 50%;
-  background: radial-gradient(circle, rgba(0,243,255,0.1) 0%, transparent 70%);
-  animation: blob 15s ease-in-out infinite reverse;
-}
-
-@keyframes blob {
-  0%, 100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; transform: scale(1); }
-  33% { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; transform: scale(1.05); }
-  66% { border-radius: 50% 50% 40% 60% / 40% 50% 60% 50%; transform: scale(0.98); }
+  bottom: -15%; right: -10%;
+  width: 50%; height: 50%;
+  background: radial-gradient(circle, rgba(37,99,235,0.08) 0%, transparent 70%);
+  animation: blob 18s ease-in-out infinite reverse;
 }
 
 /* ============================================================
-   Floating grid lines background (subtle)
+   Keyframes
+   ============================================================ */
+@keyframes blob {
+  0%,100% { border-radius:60% 40% 30% 70%/60% 30% 70% 40%; transform:scale(1); }
+  33%      { border-radius:30% 60% 70% 40%/50% 60% 30% 60%; transform:scale(1.05); }
+  66%      { border-radius:50% 50% 40% 60%/40% 50% 60% 50%; transform:scale(0.98); }
+}
+
+@keyframes gear-cw  { from { transform:rotate(0deg);    } to { transform:rotate(360deg);  } }
+@keyframes gear-ccw { from { transform:rotate(0deg);    } to { transform:rotate(-360deg); } }
+
+@keyframes float-y {
+  0%,100% { transform: translateY(0px); }
+  50%     { transform: translateY(-14px); }
+}
+
+@keyframes fade-in-up {
+  from { opacity:0; transform:translateY(24px); }
+  to   { opacity:1; transform:translateY(0);    }
+}
+
+@keyframes neon-pulse {
+  0%,100% { box-shadow: 0 0 10px rgba(124,58,237,0.4), 0 0 20px rgba(124,58,237,0.2); }
+  50%     { box-shadow: 0 0 22px rgba(124,58,237,0.7), 0 0 44px rgba(124,58,237,0.35), 0 0 66px rgba(37,99,235,0.2); }
+}
+
+@keyframes slide-in-left {
+  from { opacity:0; transform:translateX(-16px); }
+  to   { opacity:1; transform:translateX(0);     }
+}
+
+/* ============================================================
+   Utility classes
    ============================================================ */
 .grid-bg {
   background-image:
-    linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+    linear-gradient(rgba(124, 58, 237, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124, 58, 237, 0.04) 1px, transparent 1px);
   background-size: 60px 60px;
 }
+
+.animate-float     { animation: float-y 4s ease-in-out infinite; }
+.animate-fade-in-up { animation: fade-in-up 0.6s ease-out both; }
+.animate-neon-pulse { animation: neon-pulse 2.5s ease-in-out infinite; }
+.animate-slide-in-left { animation: slide-in-left 0.4s ease-out both; }

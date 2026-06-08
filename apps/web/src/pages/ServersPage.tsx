@@ -155,20 +155,29 @@ export function ServersPage(): ReactElement {
 
   return (
     <div className="flex flex-col gap-4" style={{ paddingBottom: '1.5rem' }}>
-      <div className="sticky top-0 z-30 -mx-2 px-2 py-3 mb-2" style={{ background: 'rgba(5, 13, 30, 0.85)', backdropFilter: 'blur(16px)', borderBottom: '1px solid rgba(56,189,248,0.2)', borderRadius: '0 0 16px 16px' }}>
+      {/* ── Header bar ── */}
+      <div
+        className="sticky top-0 z-30 -mx-2 px-2 py-3 mb-2"
+        style={{
+          background: 'rgba(7,8,20,0.9)',
+          backdropFilter: 'blur(16px)',
+          borderBottom: '1px solid rgba(124,58,237,0.2)',
+          borderRadius: '0 0 16px 16px',
+        }}
+      >
         <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="max-w-2xl text-sm" style={{ color: 'rgba(255,255,255,0.45)' }}>
+          <p className="max-w-2xl text-sm" style={{ color: 'rgba(255,255,255,0.4)' }}>
             Cadastre o acesso SSH de cada máquina. Use o menu{' '}
-            <strong style={{ color: 'rgba(56,189,248,0.7)' }}>⋯</strong> para{' '}
-            <span style={{ color: 'rgba(56,189,248,0.8)' }}>Gerenciar servidor DNS</span>{' '}
+            <strong style={{ color: 'rgba(167,139,250,0.8)' }}>⋯</strong> para{' '}
+            <span style={{ color: '#A78BFA' }}>Gerenciar servidor DNS</span>{' '}
             (edição remota de arquivos e painel guiado).
           </p>
           {lastUpdate && (
-            <p className="mt-1 text-[11px]" style={{ color: 'rgba(56,189,248,0.45)' }}>
+            <p className="mt-1 text-[11px]" style={{ color: 'rgba(167,139,250,0.45)' }}>
               Atualizado às {lastUpdate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
               {checkingServers.size > 0 && (
-                <span className="ml-2" style={{ color: 'rgba(56,189,248,0.7)' }}>
+                <span className="ml-2" style={{ color: '#A78BFA' }}>
                   · Verificando SSH e DNS…
                 </span>
               )}
@@ -184,7 +193,7 @@ export function ServersPage(): ReactElement {
           >
             <Search
               className="pointer-events-none absolute left-3 h-3.5 w-3.5"
-              style={{ color: 'rgba(56,189,248,0.5)' }}
+              style={{ color: 'rgba(124,58,237,0.5)' }}
               strokeWidth={2}
             />
             <input
@@ -194,59 +203,48 @@ export function ServersPage(): ReactElement {
               placeholder="Pesquisar servidor…"
               className="rounded-xl py-2 pl-8 pr-3 text-sm outline-none"
               style={{
-                background: 'rgba(56,189,248,0.06)',
-                border: '1px solid rgba(56,189,248,0.18)',
+                background: 'rgba(124,58,237,0.06)',
+                border: '1px solid rgba(124,58,237,0.18)',
                 color: 'rgba(255,255,255,0.85)',
                 width: '100%',
               }}
             />
           </div>
-          {/* Refresh: lista + verifica SSH/DNS */}
-          <button
-            type="button"
-            onClick={() => void refresh()}
-            disabled={refreshing || loading}
-            className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-all duration-200 disabled:opacity-50"
-            style={{
-              background: 'rgba(56,189,248,0.08)',
-              border: '1px solid rgba(56,189,248,0.2)',
-              color: '#38bdf8',
-            }}
-            title="Recarregar lista e verificar SSH + DNS"
-          >
-            <RefreshCw
-              className={`h-4 w-4 ${refreshing || checkingServers.size > 0 ? 'animate-spin' : ''}`}
-              strokeWidth={1.75}
-            />
-            {refreshing ? 'Verificando…' : 'Atualizar'}
-          </button>
+            {/* Refresh */}
+            <button
+              type="button"
+              onClick={() => void refresh()}
+              disabled={refreshing || loading}
+              className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-all duration-200 disabled:opacity-50"
+              style={{ background: 'rgba(124,58,237,0.08)', border: '1px solid rgba(124,58,237,0.22)', color: '#A78BFA' }}
+              title="Recarregar lista e verificar SSH + DNS"
+            >
+              <RefreshCw className={`h-4 w-4 ${refreshing || checkingServers.size > 0 ? 'animate-spin' : ''}`} strokeWidth={1.75} />
+              {refreshing ? 'Verificando…' : 'Atualizar'}
+            </button>
 
-          <Link
-            to="/servidores/novo-dns"
-            className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-all duration-200"
-            style={{
-              background: 'rgba(56,189,248,0.06)',
-              border: '1px solid rgba(56,189,248,0.25)',
-              color: '#38bdf8',
-            }}
-          >
-            Instalação Automatizada
-          </Link>
+            <Link
+              to="/servidores/novo-dns"
+              className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-all duration-200"
+              style={{ background: 'rgba(124,58,237,0.07)', border: '1px solid rgba(124,58,237,0.22)', color: '#A78BFA' }}
+            >
+              Instalação Automatizada
+            </Link>
 
-          <button
-            type="button"
-            onClick={() => setModalOpen(true)}
-            className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all duration-200"
-            style={{
-              background: 'linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%)',
-              border: '1px solid rgba(56,189,248,0.4)',
-              boxShadow: '0 4px 16px rgba(56,189,248,0.25)',
-              color: '#03080f',
-            }}
-          >
-            <Plus className="h-4 w-4" strokeWidth={2} />
-            Novo servidor
-          </button>
+            <button
+              type="button"
+              onClick={() => setModalOpen(true)}
+              className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all duration-200"
+              style={{
+                background: 'linear-gradient(135deg,#7C3AED,#2563EB)',
+                border: '1px solid rgba(167,139,250,0.4)',
+                boxShadow: '0 4px 16px rgba(124,58,237,0.35)',
+                color: '#fff',
+              }}
+            >
+              <Plus className="h-4 w-4" strokeWidth={2} />
+              Novo servidor
+            </button>
         </div>
       </div>
       </div>
@@ -260,49 +258,44 @@ export function ServersPage(): ReactElement {
         }}
       />
 
-      {/* Table */}
+      {/* Table container */}
       <div
-        className="overflow-x-auto overflow-y-auto rounded-2xl custom-scrollbar"
+        className="overflow-x-auto overflow-y-auto rounded-2xl"
         style={{
           maxHeight: 'calc(100vh - 180px)',
-          background: 'rgba(5, 13, 30, 0.6)',
+          background: 'rgba(7,8,20,0.75)',
           backdropFilter: 'blur(20px)',
           WebkitBackdropFilter: 'blur(20px)',
-          border: '1px solid rgba(56,189,248,0.1)',
-          boxShadow: '0 8px 40px rgba(0,0,0,0.4)',
+          border: '1px solid rgba(124,58,237,0.18)',
+          boxShadow: '0 8px 40px rgba(0,0,0,0.5)',
         }}
       >
-        {/* Header */}
+        {/* Table header */}
         <div
           className="grid min-w-[1128px] grid-cols-[1fr_1fr_76px_72px_88px_88px_88px_88px_128px_52px] gap-3 px-5 py-3 text-[11px] font-bold uppercase tracking-wide sticky top-0 z-20"
           style={{
-            background: 'rgba(5, 13, 30, 0.95)',
+            background: 'rgba(7,8,20,0.97)',
             backdropFilter: 'blur(12px)',
-            borderBottom: '1px solid rgba(56,189,248,0.15)',
-            color: 'rgba(56,189,248,0.5)',
+            borderBottom: '1px solid rgba(124,58,237,0.18)',
+            color: 'rgba(167,139,250,0.55)',
           }}
         >
-          <span className="cursor-pointer flex items-center gap-1 hover:text-[#38bdf8] transition-colors" onClick={() => toggleSort('name')}>
+          <span className="cursor-pointer flex items-center gap-1 hover:text-[#A78BFA] transition-colors" onClick={() => toggleSort('name')}>
             Nome {sortCol === 'name' ? (sortDir === 'asc' ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />) : <ArrowUpDown className="h-3 w-3 opacity-30" />}
           </span>
-          <span className="cursor-pointer flex items-center gap-1 hover:text-[#38bdf8] transition-colors" onClick={() => toggleSort('ip')}>
+          <span className="cursor-pointer flex items-center gap-1 hover:text-[#A78BFA] transition-colors" onClick={() => toggleSort('ip')}>
             Host · SSH {sortCol === 'ip' ? (sortDir === 'asc' ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />) : <ArrowUpDown className="h-3 w-3 opacity-30" />}
           </span>
-          <span>Acesso</span>
-          <span>Papel</span>
-          <span className="cursor-pointer flex items-center gap-1 hover:text-[#38bdf8] transition-colors" onClick={() => toggleSort('type')}>
+          <span>Acesso</span><span>Papel</span>
+          <span className="cursor-pointer flex items-center gap-1 hover:text-[#A78BFA] transition-colors" onClick={() => toggleSort('type')}>
             Motor {sortCol === 'type' ? (sortDir === 'asc' ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />) : <ArrowUpDown className="h-3 w-3 opacity-30" />}
           </span>
-          <span>Auth</span>
-          <span>SSH</span>
-          <span>Resolução DNS</span>
-          <span>Backup auto</span>
-          <span />
+          <span>Auth</span><span>SSH</span><span>Resolução DNS</span><span>Backup auto</span><span />
         </div>
 
         {loading ? (
           <div className="flex items-center gap-3 px-5 py-10">
-            <RefreshCw className="h-4 w-4 animate-spin" style={{ color: '#38bdf8' }} strokeWidth={1.75} />
+            <RefreshCw className="h-4 w-4 animate-spin" style={{ color: '#A78BFA' }} strokeWidth={1.75} />
             <span className="text-sm" style={{ color: 'rgba(255,255,255,0.45)' }}>Carregando servidores…</span>
           </div>
         ) : error ? (
@@ -314,11 +307,8 @@ export function ServersPage(): ReactElement {
           </div>
         ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-3 px-5 py-14 text-center">
-            <div
-              className="flex h-14 w-14 items-center justify-center rounded-2xl"
-              style={{ background: 'rgba(56,189,248,0.08)', border: '1px solid rgba(56,189,248,0.15)' }}
-            >
-              <Server className="h-7 w-7" style={{ color: 'rgba(56,189,248,0.6)' }} strokeWidth={1.75} />
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl" style={{ background: 'rgba(124,58,237,0.08)', border: '1px solid rgba(124,58,237,0.18)' }}>
+              <Server className="h-7 w-7" style={{ color: 'rgba(124,58,237,0.6)' }} strokeWidth={1.75} />
             </div>
             <div>
               {items.length === 0 ? (
@@ -343,10 +333,8 @@ export function ServersPage(): ReactElement {
               <div
                 key={s.id}
                 className="grid min-w-[1128px] grid-cols-[1fr_1fr_76px_72px_88px_88px_88px_88px_128px_52px] gap-3 px-5 py-4 text-sm transition-colors duration-150"
-                style={{
-                  borderBottom: idx < filtered.length - 1 ? '1px solid rgba(56,189,248,0.05)' : 'none',
-                }}
-                onMouseEnter={(e) => { (e.currentTarget as HTMLDivElement).style.background = 'rgba(56,189,248,0.03)'; }}
+                style={{ borderBottom: idx < filtered.length - 1 ? '1px solid rgba(124,58,237,0.07)' : 'none' }}
+                onMouseEnter={(e) => { (e.currentTarget as HTMLDivElement).style.background = 'rgba(124,58,237,0.05)'; }}
                 onMouseLeave={(e) => { (e.currentTarget as HTMLDivElement).style.background = 'transparent'; }}
               >
                 <span className="truncate font-semibold text-white/90">{s.name}</span>
@@ -355,21 +343,19 @@ export function ServersPage(): ReactElement {
                 </span>
                 <span>
                   {s.sshJump ? (
-                    <span className="rounded-md px-1.5 py-0.5 text-[11px] font-medium" style={{ background: 'rgba(56,189,248,0.12)', color: '#38bdf8' }}>
-                      Proxy
-                    </span>
+                    <span className="rounded-md px-1.5 py-0.5 text-[11px] font-medium" style={{ background: 'rgba(124,58,237,0.12)', color: '#A78BFA' }}>Proxy</span>
                   ) : (
                     <span style={{ color: 'rgba(255,255,255,0.3)' }}>Direto</span>
                   )}
                 </span>
-                <span style={{ color: 'rgba(255,255,255,0.65)' }}>{roleLabel(s.role)}</span>
-                <span style={{ color: 'rgba(255,255,255,0.65)' }}>{s.engine}</span>
+                <span style={{ color: 'rgba(255,255,255,0.6)' }}>{roleLabel(s.role)}</span>
+                <span style={{ color: 'rgba(167,139,250,0.7)' }}>{s.engine}</span>
                 <span style={{ color: 'rgba(255,255,255,0.45)' }}>{s.sshAuth === 'key' ? 'Chave' : 'Senha'}</span>
                 <span>
                   {checkingServers.has(s.id) ? (
-                    <span className="text-[11px]" style={{ color: 'rgba(56,189,248,0.5)' }}>…</span>
+                    <span className="text-[11px]" style={{ color: 'rgba(124,58,237,0.5)' }}>…</span>
                   ) : s.lastSSHStatus === 'ok' ? (
-                    <span className="rounded-lg px-2 py-0.5 text-xs font-semibold" style={{ background: 'rgba(56,189,248,0.15)', color: '#38bdf8' }}>
+                    <span className="rounded-lg px-2 py-0.5 text-xs font-semibold" style={{ background: 'rgba(124,58,237,0.15)', color: '#A78BFA' }}>
                       OK
                     </span>
                   ) : s.lastSSHStatus === 'error' ? (
@@ -382,7 +368,7 @@ export function ServersPage(): ReactElement {
                 </span>
                 <span title={checkingServers.has(s.id) ? 'Verificando…' : (s.lastDnsResolutionError ?? undefined)}>
                   {checkingServers.has(s.id) ? (
-                    <span className="text-[11px]" style={{ color: 'rgba(56,189,248,0.5)' }}>…</span>
+                    <span className="text-[11px]" style={{ color: 'rgba(124,58,237,0.5)' }}>…</span>
                   ) : s.lastDnsResolutionStatus === 'ok' ? (
                     <span className="rounded-lg px-2 py-0.5 text-xs font-semibold" style={{ background: 'rgba(34,197,94,0.15)', color: '#86efac' }}>
                       OK

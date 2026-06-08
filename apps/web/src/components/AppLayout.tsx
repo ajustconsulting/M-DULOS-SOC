@@ -4,50 +4,28 @@ import { InnerSidebar } from './InnerSidebar';
 import { TopBar } from './TopBar';
 
 const titles: Record<string, { title: string; subtitle?: string }> = {
-  '/': { title: 'Painel', subtitle: 'Resumo da operação DNS' },
-  '/servidores': { title: 'Servidores', subtitle: 'Cadastro e monitoramento' },
+  '/':                       { title: 'Painel de Controle',          subtitle: 'Visão geral dos módulos SOC'            },
+  '/servidores':             { title: 'Servidores DNS',               subtitle: 'Cadastro e monitoramento'              },
+  '/servidores/novo-dns':    { title: 'Instalação Automatizada',      subtitle: 'Instalação automatizada do Unbound'    },
+  '/administracao-servidor': { title: 'Administração do Servidor',    subtitle: 'Usuários e auditoria'                  },
+  '/comparar-servidores':    { title: 'Comparar Servidores',          subtitle: 'Latência DNS, rotas e rede (IP, ASN)'  },
 };
 
 function metaForPath(pathname: string): { title: string; subtitle?: string } {
   if (titles[pathname]) return titles[pathname];
-  const overview = /^\/servidores\/([^/]+)$/.exec(pathname);
-  if (overview && overview[1] !== 'novo-dns') {
-    return { title: 'Gerenciar servidor DNS', subtitle: 'SSH · painéis operacionais' };
-  }
-  if (/^\/servidores\/[^/]+\/zonas$/.test(pathname)) {
-    return { title: 'Zonas', subtitle: 'bind9 no servidor selecionado' };
-  }
-  if (/^\/servidores\/[^/]+\/gerenciar$/.test(pathname)) {
-    return { title: 'Gerenciar servidor', subtitle: 'Unbound, bloqueios e testes DNS' };
-  }
-  if (/^\/servidores\/[^/]+\/backups-config$/.test(pathname)) {
-    return { title: 'Backup de configurações', subtitle: 'Snapshots e comparação (Unbound / bind9)' };
-  }
-  if (/^\/servidores\/[^/]+\/logs$/.test(pathname)) {
+  if (/^\/servidores\/([^/]+)$/.exec(pathname)?.[1] && !/^\/servidores\/novo-dns/.test(pathname))
+    return { title: 'Gerenciar Servidor DNS', subtitle: 'SSH · painéis operacionais' };
+  if (/^\/servidores\/[^/]+\/zonas$/.test(pathname))
+    return { title: 'Zonas DNS', subtitle: 'bind9 no servidor selecionado' };
+  if (/^\/servidores\/[^/]+\/gerenciar$/.test(pathname))
+    return { title: 'Gerenciar Servidor', subtitle: 'Unbound, bloqueios e testes DNS' };
+  if (/^\/servidores\/[^/]+\/backups-config$/.test(pathname))
+    return { title: 'Backup de Configurações', subtitle: 'Snapshots e comparação (Unbound / bind9)' };
+  if (/^\/servidores\/[^/]+\/logs$/.test(pathname))
     return { title: 'Auditoria', subtitle: 'Logs e eventos do servidor' };
-  }
-  if (/^\/servidores\/[^/]+\/arquivos$/.test(pathname)) {
-    return { title: 'Editor de arquivos', subtitle: 'Navegação e edição no servidor' };
-  }
-  if (pathname === '/servidores/novo-dns') {
-    return {
-      title: 'Instalação Automatizada',
-      subtitle: 'Instalação automatizada do Unbound',
-    };
-  }
-  if (pathname === '/administracao-servidor') {
-    return {
-      title: 'Administração do Servidor',
-      subtitle: 'Usuários e auditoria',
-    };
-  }
-  if (pathname === '/comparar-servidores') {
-    return {
-      title: 'Comparar Servidores',
-      subtitle: 'Latência DNS, rotas e rede (IP, ASN, geo)',
-    };
-  }
-  return { title: 'DNS Manager' };
+  if (/^\/servidores\/[^/]+\/arquivos$/.test(pathname))
+    return { title: 'Editor de Arquivos', subtitle: 'Navegação e edição no servidor' };
+  return { title: 'MÓDULOS SOC' };
 }
 
 export function AppLayout(): ReactElement {

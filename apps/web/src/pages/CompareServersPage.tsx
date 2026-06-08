@@ -161,7 +161,10 @@ export function CompareServersPage(): ReactElement {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
+        <div
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
+          style={{ background: 'rgba(124,58,237,0.15)', color: '#A78BFA', border: '1px solid rgba(124,58,237,0.25)' }}
+        >
           <GitCompareArrows className="h-5 w-5" strokeWidth={1.75} />
         </div>
         <div className="min-w-0 flex-1">
@@ -272,7 +275,12 @@ export function CompareServersPage(): ReactElement {
         type="button"
         disabled={running || selected.size === 0}
         onClick={() => void runCompare()}
-        className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-surface hover:bg-accent/90 disabled:opacity-40"
+        className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-40"
+        style={{
+          background: 'linear-gradient(135deg,#7C3AED,#2563EB)',
+          border: '1px solid rgba(167,139,250,0.35)',
+          boxShadow: '0 4px 16px rgba(124,58,237,0.35)',
+        }}
       >
         {running ? <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.75} /> : <RadioTower className="h-4 w-4" strokeWidth={1.75} />}
         {running ? 'A executar testes (pode demorar vários minutos)…' : 'Comparar servidores'}
@@ -300,7 +308,7 @@ export function CompareServersPage(): ReactElement {
                 ) : (
                   <ul className="mt-3 space-y-1.5 text-xs text-white/70">
                     <li className="flex items-start gap-2">
-                      <Network className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-300" strokeWidth={1.75} />
+                      <Network className="mt-0.5 h-3.5 w-3.5 shrink-0 text-purple-300" strokeWidth={1.75} />
                       <span>
                         <span className="text-white/40">IP público</span>{' '}
                         <span className="font-mono text-white/90">{srv.egress.publicIp ?? '—'}</span>
@@ -327,7 +335,7 @@ export function CompareServersPage(): ReactElement {
                               href={`https://www.openstreetmap.org/?mlat=${srv.egress.lat}&mlon=${srv.egress.lon}&zoom=6`}
                               target="_blank"
                               rel="noreferrer"
-                              className="text-accent/90 hover:underline"
+                              style={{ color: 'rgba(167,139,250,0.85)' }}
                             >
                               Mapa
                             </a>
@@ -415,7 +423,8 @@ export function CompareServersPage(): ReactElement {
                                       'Sem saída de rota capturada. Verifique se traceroute ou tracepath está instalado no servidor.',
                                   })
                                 }
-                                className="mt-0.5 shrink-0 rounded p-0.5 text-accent/90 hover:bg-white/[0.08]"
+                                className="mt-0.5 shrink-0 rounded p-0.5 hover:bg-white/[0.08]"
+                                style={{ color: 'rgba(167,139,250,0.85)' }}
                                 title="Ver saltos completos"
                                 aria-label="Ver rota completa"
                               >

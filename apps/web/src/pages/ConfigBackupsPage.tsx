@@ -494,7 +494,7 @@ export function ConfigBackupsPage(): ReactElement {
                       restoreBusyId !== null || deleteBusyId !== null || downloadBusyId !== null
                     }
                     onClick={() => void downloadBackup(b.id, b.createdAt)}
-                    className="inline-flex items-center gap-1 rounded border border-white/[0.12] px-2 py-1 text-[10px] text-sky-200/95 hover:bg-sky-500/10 disabled:opacity-40"
+                    className="inline-flex items-center gap-1 rounded border border-white/[0.12] px-2 py-1 text-[10px] text-purple-200/95 hover:bg-purple-500/10 disabled:opacity-40"
                     title="Descarregar ficheiros do backup em pacote .tar"
                   >
                     {downloadBusyId === b.id ? (
@@ -532,7 +532,7 @@ export function ConfigBackupsPage(): ReactElement {
 
         <div className="mt-4 rounded-xl border border-white/[0.08] bg-black/25 p-3">
           <div className="flex items-center gap-2">
-            <GitCompare className="h-3.5 w-3.5 text-sky-300" strokeWidth={1.75} />
+            <GitCompare className="h-3.5 w-3.5 text-purple-300" strokeWidth={1.75} />
             <p className="text-[11px] font-semibold text-white/80">Comparar configurações</p>
           </div>
           <p className="mt-1 text-[10px] text-white/40">
@@ -567,7 +567,7 @@ export function ConfigBackupsPage(): ReactElement {
               type="button"
               disabled={compareBusy || !compareB}
               onClick={() => void runCompare()}
-              className="rounded-lg border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-[11px] font-medium text-sky-100 hover:bg-sky-500/15 disabled:opacity-40"
+              className="rounded-lg border border-purple-500/30 bg-purple-500/10 px-3 py-2 text-[11px] font-medium text-purple-100 hover:bg-purple-500/15 disabled:opacity-40"
             >
               {compareBusy ? '…' : 'Comparar'}
             </button>
