@@ -486,6 +486,7 @@ export function ServerActionsMenu({ server, onChanged, onDeleted }: Props): Reac
         open={editModalOpen}
         onClose={() => setEditModalOpen(false)}
         onCreated={() => { setEditModalOpen(false); onChanged(); }}
+        onUpdated={() => { onChanged(); }}
         serverToEdit={server}
       />
     </div>

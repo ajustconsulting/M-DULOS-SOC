@@ -50,6 +50,10 @@ function connectDirect(record: ServerRecord): Promise<Client> {
     };
     const onReady = () => {
       conn.removeListener('error', onErr);
+      // Swallow subsequent errors on this connection to avoid unhandled event crashes
+      conn.on('error', (err: Error) => {
+        console.warn('[ssh-client] connection error after ready:', err.message);
+      });
       resolve(conn);
     };
     conn.once('ready', onReady);

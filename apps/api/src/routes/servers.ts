@@ -273,7 +273,7 @@ async function runAndStoreDnsResolutionCheck(record: ServerRecord): Promise<{ ok
   try {
     const probes = await runDnsProbesForHosts(record, [...DNS_RESOLUTION_HEALTH_HOSTS], {
       includeTrace: false,
-      autoInstallProbeTools: true,
+      autoInstallProbeTools: false, // Disabled: installation can hang the process for minutes
     });
     const ok = dnsResolutionProbesHealthy(probes);
     record.lastDnsResolutionCheckAt = now;
@@ -1479,6 +1479,17 @@ serversRouter.patch('/:id', (req, res) => {
     if (typeof body.sshUsername === 'string' && body.sshUsername.trim()) {
       record.sshUsername = body.sshUsername.trim();
     }
+    // Apply new credential values first, then reconcile based on auth type
+    if (typeof body.sshPrivateKey === 'string' && body.sshPrivateKey.trim()) {
+      record.sshPrivateKey = body.sshPrivateKey;
+    }
+    if (typeof body.sshKeyPassphrase === 'string') {
+      record.sshKeyPassphrase = body.sshKeyPassphrase || undefined;
+    }
+    if (typeof body.sshPassword === 'string' && body.sshPassword) {
+      record.sshPassword = body.sshPassword;
+    }
+    // Now switch auth type and clear the unused credential type
     if (body.sshAuth === 'key' || body.sshAuth === 'password') {
       record.sshAuth = body.sshAuth;
       if (record.sshAuth === 'key') {
@@ -1488,15 +1499,6 @@ serversRouter.patch('/:id', (req, res) => {
         record.sshKeyPassphrase = undefined;
       }
     }
-    if (typeof body.sshPrivateKey === 'string') {
-      if (body.sshPrivateKey.trim()) record.sshPrivateKey = body.sshPrivateKey;
-    }
-    if (typeof body.sshKeyPassphrase === 'string') {
-      record.sshKeyPassphrase = body.sshKeyPassphrase || undefined;
-    }
-    if (typeof body.sshPassword === 'string') {
-      if (body.sshPassword) record.sshPassword = body.sshPassword;
-    }
     if (typeof body.sshIsSudoUser === 'boolean') {
       record.sshIsSudoUser = body.sshIsSudoUser;
       if (record.sshIsSudoUser) {
@@ -1505,7 +1507,6 @@ serversRouter.patch('/:id', (req, res) => {
     }
     if (typeof body.sshRootPassword === 'string') {
       if (body.sshRootPassword) record.sshRootPassword = body.sshRootPassword;
-      else if (body.sshRootPassword === '') record.sshRootPassword = undefined;
     }
     if (body.role === 'authoritative' || body.role === 'recursive' || body.role === 'both') {
       record.role = body.role;

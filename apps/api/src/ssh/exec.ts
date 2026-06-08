@@ -54,6 +54,8 @@ export async function withExec(
         }
         let stdout = '';
         let stderr = '';
+        let settled = false;
+        const settle = (fn: () => void) => { if (!settled) { settled = true; clearTimeout(timer); fn(); } };
         stream.on('data', (...args) => {
           const d = args[0];
           if (Buffer.isBuffer(d)) stdout += d.toString('utf8');
@@ -62,11 +64,14 @@ export async function withExec(
           const d = args[0];
           if (Buffer.isBuffer(d)) stderr += d.toString('utf8');
         });
+        // Guard against SSH connection drops mid-execution (avoids uncaughtException / 502)
+        (stream as unknown as { on: (ev: string, cb: (err: Error) => void) => void }).on('error', (err: Error) => {
+          settle(() => reject(err));
+        });
         stream.on('close', (...args) => {
           const codeRaw = args[0];
           const code = typeof codeRaw === 'number' || codeRaw === null ? codeRaw : null;
-          clearTimeout(timer);
-          resolve({ stdout, stderr, code: code ?? null });
+          settle(() => resolve({ stdout, stderr, code: code ?? null }));
         });
       },
       );

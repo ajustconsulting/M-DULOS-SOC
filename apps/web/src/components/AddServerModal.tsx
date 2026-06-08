@@ -18,7 +18,7 @@ export type ServerPublic = {
   sshJump: { host: string; port: number; username: string; auth: 'key' | 'password'; hasPrivateKey: boolean; hasPassword: boolean; } | null;
 };
 
-type Props = { open: boolean; onClose: () => void; onCreated: (s: ServerPublic) => void; serverToEdit?: ServerPublic; };
+type Props = { open: boolean; onClose: () => void; onCreated: (s: ServerPublic) => void; onUpdated?: (s: ServerPublic) => void; serverToEdit?: ServerPublic; };
 
 // ── Password input with show/hide toggle ─────────────────────────────────────
 function PasswordInput({ value, onChange, placeholder, required, className }: {
@@ -52,7 +52,7 @@ function PasswordInput({ value, onChange, placeholder, required, className }: {
 // ── SSH test result banner ───────────────────────────────────────────────────
 type SshTestState = { status: 'idle' | 'testing' | 'ok' | 'error'; message: string };
 
-export function AddServerModal({ open, onClose, onCreated, serverToEdit }: Props): ReactElement | null {
+export function AddServerModal({ open, onClose, onCreated, onUpdated, serverToEdit }: Props): ReactElement | null {
   const { token } = useAuth();
   const [name, setName] = useState('');
   const [host, setHost] = useState('');
@@ -76,6 +76,7 @@ export function AddServerModal({ open, onClose, onCreated, serverToEdit }: Props
   const [sshJumpPassword, setSshJumpPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [saveSuccess, setSaveSuccess] = useState(false);
   const [sshTest, setSshTest] = useState<SshTestState>({ status: 'idle', message: '' });
 
   useEffect(() => {
@@ -84,12 +85,22 @@ export function AddServerModal({ open, onClose, onCreated, serverToEdit }: Props
       setSshPort(String(serverToEdit.sshPort)); setSshUsername(serverToEdit.sshUsername);
       setSshAuth(serverToEdit.sshAuth); setSshIsSudoUser(serverToEdit.sshIsSudoUser);
       setRole(serverToEdit.role); setEngine(serverToEdit.engine);
+      // Clear credential fields — user must re-enter only if they want to change them
+      setSshPrivateKey('');
+      setSshKeyPassphrase('');
+      setSshPassword('');
+      setSshRootPassword('');
       if (serverToEdit.sshJump) {
         setUseJumpHost(true); setSshJumpHost(serverToEdit.sshJump.host);
         setSshJumpPort(String(serverToEdit.sshJump.port)); setSshJumpUsername(serverToEdit.sshJump.username);
         setSshJumpAuth(serverToEdit.sshJump.auth);
+        setSshJumpPrivateKey('');
+        setSshJumpKeyPassphrase('');
+        setSshJumpPassword('');
       } else { setUseJumpHost(false); }
       setSshTest({ status: 'idle', message: '' });
+      setSaveSuccess(false);
+      setError(null);
     } else if (open) { reset(); }
   }, [open, serverToEdit]);
 
@@ -102,9 +113,8 @@ export function AddServerModal({ open, onClose, onCreated, serverToEdit }: Props
     setRole('authoritative'); setEngine('bind9'); setUseJumpHost(false);
     setSshJumpHost(''); setSshJumpPort('22'); setSshJumpUsername('');
     setSshJumpAuth('key'); setSshJumpPrivateKey(''); setSshJumpKeyPassphrase('');
-    setSshJumpPassword(''); setError(null);
+    setSshJumpPassword(''); setError(null); setSaveSuccess(false);
     setSshTest({ status: 'idle', message: '' });
-
   }
 
   function buildBody(): Record<string, unknown> {
@@ -120,6 +130,9 @@ export function AddServerModal({ open, onClose, onCreated, serverToEdit }: Props
       body.sshJumpUsername = sshJumpUsername.trim(); body.sshJumpAuth = sshJumpAuth;
       if (sshJumpAuth === 'key') { body.sshJumpPrivateKey = sshJumpPrivateKey; if (sshJumpKeyPassphrase) body.sshJumpKeyPassphrase = sshJumpKeyPassphrase; }
       else { body.sshJumpPassword = sshJumpPassword; }
+    } else {
+      // Explicitly signal backend to remove the jump host
+      body.sshJumpHost = '';
     }
     return body;
   }
@@ -186,7 +199,7 @@ export function AddServerModal({ open, onClose, onCreated, serverToEdit }: Props
 
 
   async function onSubmit(e: FormEvent): Promise<void> {
-    e.preventDefault(); setError(null); setLoading(true);
+    e.preventDefault(); setError(null); setSaveSuccess(false); setLoading(true);
     try {
       let data: { server: ServerPublic };
       if (serverToEdit) {
@@ -194,14 +207,17 @@ export function AddServerModal({ open, onClose, onCreated, serverToEdit }: Props
           method: 'PATCH', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(buildBody()), token,
         });
+        // On edit: stay open, show success banner, notify parent to refresh list
+        setSaveSuccess(true);
+        if (onUpdated) onUpdated(data.server);
       } else {
         data = await apiFetch<{ server: ServerPublic }>('/api/servers', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(buildBody()), token,
         });
+        onCreated(data.server); reset(); onClose();
       }
-      onCreated(data.server); reset(); onClose();
-    } catch (err) { setError(err instanceof Error ? err.message : 'Falha ao cadastrar'); }
+    } catch (err) { setError(err instanceof Error ? err.message : 'Falha ao salvar'); }
     finally { setLoading(false); }
   }
 
@@ -274,7 +290,7 @@ export function AddServerModal({ open, onClose, onCreated, serverToEdit }: Props
                     <span className="mb-1 block text-[11px] text-white/45">PEM (OpenSSH)</span>
                     <textarea required={!serverToEdit?.hasPrivateKey} value={sshPrivateKey} onChange={(e) => setSshPrivateKey(e.target.value)} rows={5}
                       className="w-full rounded-xl border border-white/[0.08] bg-surface px-3 py-2 font-mono text-xs text-white/90 outline-none ring-accent/25 focus:ring-2"
-                      placeholder={serverToEdit?.hasPrivateKey ? '(Chave cadastrada — deixe em branco para manter)' : '-----BEGIN OPENSSH PRIVATE KEY-----'} />
+                      placeholder={serverToEdit?.hasPrivateKey ? '(Chave salva — deixe em branco para manter)' : '-----BEGIN OPENSSH PRIVATE KEY-----'} />
                   </label>
                   <label className="block">
                     <span className="mb-1 block text-[11px] text-white/45">Passphrase da chave (opcional)</span>
@@ -287,7 +303,7 @@ export function AddServerModal({ open, onClose, onCreated, serverToEdit }: Props
                   <PasswordInput
                     required={!serverToEdit?.hasPassword}
                     value={sshPassword} onChange={setSshPassword}
-                    placeholder={serverToEdit?.hasPassword ? '(Deixe em branco para manter)' : ''}
+                    placeholder={serverToEdit?.hasPassword ? '(Salva — deixe em branco para manter)' : ''}
                   />
                 </label>
               )}
@@ -312,7 +328,7 @@ export function AddServerModal({ open, onClose, onCreated, serverToEdit }: Props
                   <PasswordInput
                     required={!sshIsSudoUser && !serverToEdit?.hasRootPassword}
                     value={sshRootPassword} onChange={setSshRootPassword}
-                    placeholder={serverToEdit?.hasRootPassword ? '(Deixe em branco para manter)' : ''}
+                    placeholder={serverToEdit?.hasRootPassword ? '(Salva — deixe em branco para manter)' : ''}
                   />
                 </label>
               ) : (
@@ -358,7 +374,7 @@ export function AddServerModal({ open, onClose, onCreated, serverToEdit }: Props
                         <textarea required={useJumpHost && !serverToEdit?.sshJump?.hasPrivateKey} value={sshJumpPrivateKey}
                           onChange={(e) => setSshJumpPrivateKey(e.target.value)} rows={3}
                           className="w-full rounded-xl border border-white/[0.08] bg-surface px-3 py-2 font-mono text-xs text-white/90 outline-none ring-accent/25 focus:ring-2"
-                          placeholder={serverToEdit?.sshJump?.hasPrivateKey ? '(Cadastrada — deixe em branco para manter)' : ''} />
+                          placeholder={serverToEdit?.sshJump?.hasPrivateKey ? '(Chave salva — deixe em branco para manter)' : ''} />
                       </label>
                       <label className="block">
                         <span className="mb-1 block text-[11px] text-white/45">Passphrase (opcional)</span>
@@ -371,7 +387,7 @@ export function AddServerModal({ open, onClose, onCreated, serverToEdit }: Props
                       <PasswordInput
                         required={useJumpHost && !serverToEdit?.sshJump?.hasPassword}
                         value={sshJumpPassword} onChange={setSshJumpPassword}
-                        placeholder={serverToEdit?.sshJump?.hasPassword ? '(Deixe em branco para manter)' : ''}
+                        placeholder={serverToEdit?.sshJump?.hasPassword ? '(Salva — deixe em branco para manter)' : ''}
                       />
                     </label>
                   )}
@@ -411,6 +427,14 @@ export function AddServerModal({ open, onClose, onCreated, serverToEdit }: Props
                 <span style={{ color: sshTest.status === 'ok' ? '#6ee7b7' : sshTest.status === 'error' ? '#fca5a5' : '#7dd3fc' }}>
                   {sshTest.message}
                 </span>
+              </div>
+            )}
+
+            {/* Save success banner (edit mode only) */}
+            {saveSuccess && (
+              <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2.5 text-sm">
+                <CheckCircle2 className="h-4 w-4 flex-shrink-0 text-emerald-300" />
+                <span className="text-emerald-200">Alterações salvas com sucesso!</span>
               </div>
             )}
 

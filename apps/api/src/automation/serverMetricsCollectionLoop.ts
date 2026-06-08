@@ -9,22 +9,32 @@ const INITIAL_DELAY_MS = 8_000;   // first run 8s after start
 let loopStarted = false;
 let running = false;
 
+const MAX_CONCURRENT = 10; // max parallel SSH connections during collection
+
 async function collectForAllServers(): Promise<void> {
   if (running) return;
   running = true;
   try {
     const servers = loadServers();
-    for (const server of servers) {
-      try {
-        const sample = await collectRemoteMetricSample(server);
-        appendServerMetricSample(server.id, sample);
-      } catch (e) {
-        console.warn(
-          `[metrics-job] ${server.name} (${server.id}):`,
-          e instanceof Error ? e.message : e,
-        );
-      }
+
+    // Collect in parallel batches to avoid hammering all servers at once
+    for (let i = 0; i < servers.length; i += MAX_CONCURRENT) {
+      const batch = servers.slice(i, i + MAX_CONCURRENT);
+      await Promise.all(
+        batch.map(async (server) => {
+          try {
+            const sample = await collectRemoteMetricSample(server);
+            appendServerMetricSample(server.id, sample);
+          } catch (e) {
+            console.warn(
+              `[metrics-job] ${server.name} (${server.host}):`,
+              e instanceof Error ? e.message : e,
+            );
+          }
+        }),
+      );
     }
+
     // Rebuild dashboard cache after every collection cycle
     try {
       rebuildDashboardCache();

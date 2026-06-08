@@ -9,6 +9,15 @@ import { auditApiMiddleware } from './middleware/audit.js';
 import { startBackupAutomationLoop } from './automation/backupAutomation.js';
 import { startServerMetricsCollectionLoop } from './automation/serverMetricsCollectionLoop.js';
 
+// ── Prevent SSH/stream errors from crashing the process ──────────────────────
+process.on('uncaughtException', (err) => {
+  console.error('[process] uncaughtException — mantendo processo ativo:', err?.message ?? err);
+});
+process.on('unhandledRejection', (reason) => {
+  const msg = reason instanceof Error ? reason.message : String(reason);
+  console.error('[process] unhandledRejection — mantendo processo ativo:', msg);
+});
+
 const app = express();
 const PORT = Number(process.env.PORT) || 8080;
 const corsOrigin = process.env.CORS_ORIGIN;

@@ -1,5 +1,5 @@
 import type { ServerRecord } from '../types/server.js';
-import { withExecElevated } from './exec.js';
+import { withExec, withExecElevated } from './exec.js';
 
 export type HostMetricsLive = {
   load1: number | null;
@@ -24,55 +24,51 @@ export async function collectHostMetricsLive(record: ServerRecord): Promise<Host
     diskTotalKb: null,
   };
 
+  // POSIX-compatible single-exec (works on dash/sh/bash)
+  const script =
+    "l=$(awk '{print $1}' /proc/loadavg 2>/dev/null); " +
+    "t=$(awk '/MemTotal:/{print $2}' /proc/meminfo 2>/dev/null); " +
+    "a=$(awk '/MemAvailable:/{print $2}' /proc/meminfo 2>/dev/null); " +
+    "set -- $(df -Pk / 2>/dev/null | tail -1); " +
+    "printf '%s\\n%s %s\\n%s %s %s %s\\n' \"$l\" \"$t\" \"$a\" \"$2\" \"$3\" \"$4\" \"${5%%%}\";";
+
+  let output: string;
   try {
-    const load = await withExecElevated(record, "awk '{print $1}' /proc/loadavg 2>/dev/null", 10_000);
-    const l = parseFloat(load.stdout.trim());
-    if (!Number.isNaN(l)) out.load1 = l;
+    output = (await withExec(record, script, 10_000)).stdout;
   } catch {
-    /* */
+    try {
+      output = (await withExecElevated(record, script, 10_000)).stdout;
+    } catch {
+      return out;
+    }
   }
 
-  try {
-    const mem = await withExecElevated(
-      record,
-      "awk '/MemTotal:/{t=$2} /MemAvailable:/{a=$2} END{if(t+0>0){print t,a,int((t-a)*100/t)}}' /proc/meminfo 2>/dev/null",
-      10_000,
-    );
-    const parts = mem.stdout.trim().split(/\s+/);
-    const t = parseInt(parts[0], 10);
-    const a = parseInt(parts[1], 10);
-    const p = parseInt(parts[2], 10);
-    if (!Number.isNaN(t) && t > 0) {
-      out.memTotalKb = t;
-      if (!Number.isNaN(a)) {
-        out.memUsedKb = Math.max(0, t - a);
-      }
-      if (!Number.isNaN(p)) out.memUsedPct = Math.max(0, Math.min(100, p));
+  const lines = output.trim().split('\n');
+  
+  const l = parseFloat(lines[0]?.trim() ?? '');
+  if (!Number.isNaN(l)) out.load1 = l;
+
+  const memParts = (lines[1] ?? '').trim().split(/\s+/);
+  const t = parseInt(memParts[0], 10);
+  const a = parseInt(memParts[1], 10);
+  if (!Number.isNaN(t) && t > 0) {
+    out.memTotalKb = t;
+    if (!Number.isNaN(a)) {
+      out.memUsedKb = Math.max(0, t - a);
+      out.memUsedPct = Math.round(((t - a) * 100) / t);
     }
-  } catch {
-    /* */
   }
 
-  try {
-    const df = await withExecElevated(
-      record,
-      "df -Pk / 2>/dev/null | tail -1 | awk '{print $2,$3,$4,$5}'",
-      10_000,
-    );
-    const parts = df.stdout.trim().split(/\s+/);
-    const size = parseInt(parts[0], 10);
-    const used = parseInt(parts[1], 10);
-    const avail = parseInt(parts[2], 10);
-    const pctStr = parts[3]?.replace('%', '') ?? '';
-    const usePct = parseInt(pctStr, 10);
-    if (!Number.isNaN(size) && size > 0) {
-      out.diskTotalKb = size;
-      if (!Number.isNaN(avail)) out.diskAvailKb = avail;
-      if (!Number.isNaN(usePct)) out.diskUsedPct = Math.max(0, Math.min(100, usePct));
-      else if (!Number.isNaN(used)) out.diskUsedPct = Math.round((used * 100) / size);
-    }
-  } catch {
-    /* */
+  const dfParts = (lines[2] ?? '').trim().split(/\s+/);
+  const size = parseInt(dfParts[0], 10);
+  const used = parseInt(dfParts[1], 10);
+  const avail = parseInt(dfParts[2], 10);
+  const usePct = parseInt(dfParts[3], 10);
+  if (!Number.isNaN(size) && size > 0) {
+    out.diskTotalKb = size;
+    if (!Number.isNaN(avail)) out.diskAvailKb = avail;
+    if (!Number.isNaN(usePct)) out.diskUsedPct = Math.max(0, Math.min(100, usePct));
+    else if (!Number.isNaN(used)) out.diskUsedPct = Math.round((used * 100) / size);
   }
 
   return out;
